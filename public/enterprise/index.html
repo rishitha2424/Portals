@@ -306,19 +306,19 @@
       <div class="grid-2" style="gap:20px;align-items:start;">
         <!-- Left: Brand Identity Elements -->
         <div class="section-tile">
-          <div class="form-group">
+          <div class="form-group" id="brandFieldGroup">
             <label for="brand">Brand Name <span class="req-star">*</span></label>
             <input type="text" id="brand" maxlength="80" placeholder="e.g. Bank of the Philippine Islands" oninput="updateLivePreview()">
             <div id="brandErr" class="field-error" style="display:none;">Brand name is mandatory.</div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" id="callReasonFieldGroup">
             <label for="callReason">Call Reason <span class="hint" style="display:inline;font-weight:normal;">(replaces tagline; displayed below logo on customer screens)</span></label>
             <input type="text" id="callReason" maxlength="120" placeholder="e.g. Happy Diwali! Special Festive Loan Offers or Credit Card Fraud Helpline" oninput="updateLivePreview()">
             <div class="hint" style="margin-top:4px;">Allows dynamic seasonal greetings, promotion notices, or department reason.</div>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group" id="logoFieldGroup" style="margin-bottom:0;">
             <label for="logo">Brand Logo (PNG, JPG, SVG &middot; max 5MB)</label>
             <div class="file-drop-zone" onclick="$('logo').click()">
               <input id="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" style="display:none;" onchange="handleLogoSelect(this)">
@@ -744,6 +744,40 @@
     });
 
     // ---------- Subscription Management ----------
+    const isFeatureOn = v => v === true || v === 'true' || v === 1 || v === 'TRUE';
+
+    function getPlanFeatures(p) {
+      if (!p) return { hasBrand: true, hasTagline: true, hasLogo: true };
+      return {
+        hasBrand: isFeatureOn(p.brand),
+        hasTagline: isFeatureOn(p.tagline) || isFeatureOn(p.callReason),
+        hasLogo: isFeatureOn(p.logoIncluded)
+      };
+    }
+
+    function applyActivePlanFeatures() {
+      const activePkg = pkgs.find(p => p.packageId === activePlanId) || pkgs[0];
+      const { hasTagline, hasLogo } = getPlanFeatures(activePkg);
+
+      const reasonGroup = $('callReasonFieldGroup');
+      if (reasonGroup) {
+        reasonGroup.style.display = hasTagline ? '' : 'none';
+        if (!hasTagline && $('callReason') && $('callReason').value) {
+          $('callReason').value = '';
+        }
+      }
+
+      const logoGroup = $('logoFieldGroup');
+      if (logoGroup) {
+        logoGroup.style.display = hasLogo ? '' : 'none';
+        if (!hasLogo && selectedLogoFile) {
+          clearSelectedLogo();
+        }
+      }
+
+      updateLivePreview();
+    }
+
     function renderPackagesGrid() {
       const grid = $('packGrid');
       if (!pkgs.length) {
@@ -758,9 +792,15 @@
 
       const activePkg = pkgs.find(p => p.packageId === activePlanId);
       if (activePkg) {
+        const af = getPlanFeatures(activePkg);
+        const incList = [
+          af.hasBrand ? 'Brand Name' : '',
+          af.hasTagline ? 'Tagline Support' : '',
+          af.hasLogo ? 'Logo Display' : ''
+        ].filter(Boolean);
         $('activeSubName').textContent = activePkg.name;
         $('activeSubPrice').textContent = peso(activePkg.pricePHP * 1.12) + ' / mo';
-        $('activeSubDetails').textContent = `Duration: ${activePkg.duration || '30 Days'} · ${activePkg.capacity} Calling Numbers · ${activePkg.brandedCalls ? Number(activePkg.brandedCalls).toLocaleString() : '50,000'} Branded Calls`;
+        $('activeSubDetails').textContent = `Duration: ${activePkg.duration || '30 Days'} · ${activePkg.capacity} Calling Numbers · ${activePkg.brandedCalls ? Number(activePkg.brandedCalls).toLocaleString() : '50,000'} Branded Calls` + (incList.length ? ` · Includes: ${incList.join(', ')}` : '');
       }
 
       grid.innerHTML = pkgs.map(p => {
@@ -768,6 +808,12 @@
         const duration = p.duration || '30 Days';
         const calls = p.brandedCalls ? Number(p.brandedCalls).toLocaleString() : '50,000';
         const fee = PH.fee(p.pricePHP || 0);
+        const { hasBrand, hasTagline, hasLogo } = getPlanFeatures(p);
+        const featureLines = [
+          hasBrand ? '<div>✓ Official Brand Name</div>' : '',
+          hasTagline ? '<div>✓ Tagline Support</div>' : '',
+          hasLogo ? '<div>✓ Logo Display</div>' : ''
+        ].filter(Boolean).join('');
 
         return `
           <div class="pack-card ${isActive ? 'active-pack' : ''}" id="pack_card_${esc(p.packageId)}">
@@ -805,11 +851,7 @@
                 </div>
               </div>
 
-              <div style="font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
-                <div>✓ Verified Enterprise Green Badge</div>
-                <div>✓ Custom Logo &amp; Dynamic Call Reason</div>
-                <div>✓ National Network Coverage (+63)</div>
-              </div>
+              ${featureLines ? `<div style="font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">${featureLines}</div>` : ''}
             </div>
 
             <div>
@@ -822,6 +864,8 @@
           </div>
         `;
       }).join('');
+
+      applyActivePlanFeatures();
     }
 
     function selectPlan(packageId) {
@@ -831,7 +875,6 @@
       localStorage.setItem('active_enterprise_plan', activePlanId);
       renderPackagesGrid();
       showToast('Plan Selected', `Your enterprise active pack is now set to "${p.name}".`, 'success', 3500);
-      updateLivePreview();
     }
 
     // Modal: Add Custom Plan
@@ -1627,13 +1670,15 @@
 
     // ---------- Live Customer Screen Preview ----------
     function updateLivePreview() {
+      const activePkg = pkgs.find(p => p.packageId === activePlanId) || pkgs[0];
+      const { hasTagline, hasLogo } = getPlanFeatures(activePkg);
       const brand = ($('brand')?.value || '').trim() || 'Enterprise Brand Name';
-      const callReason = ($('callReason')?.value || '').trim();
+      const callReason = hasTagline ? ($('callReason')?.value || '').trim() : '';
       const firstNum = assignedNumbers.find(n => n.phoneE164 && !n.error) || assignedNumbers[0];
       const dept = firstNum?.department || getTargetDepartment();
       const display = firstNum?.phoneDisplay || firstNum?.phone || '+63 917 123 4567';
 
-      const logoUrl = selectedLogoPreviewUrl || '/shared/assets/mobileum-logo.png';
+      const logoUrl = hasLogo ? (selectedLogoPreviewUrl || '/shared/assets/mobileum-logo.png') : null;
 
       $('brandRequestPreviewCard').innerHTML = callerCard({
         brandName: brand,
@@ -1728,11 +1773,14 @@
       btn.disabled = true;
       btn.innerHTML = dotsLoader() + ' Submitting brand request...';
 
+      const { hasTagline, hasLogo } = getPlanFeatures(activePkg);
+      const finalCallReason = hasTagline ? callReason : '';
+
       const fd = new FormData();
       fd.append('packageId', activePkg ? activePkg.packageId : 'PKG-default');
       fd.append('brandName', brand);
-      fd.append('callReason', callReason);
-      fd.append('tagline', callReason);
+      fd.append('callReason', finalCallReason);
+      fd.append('tagline', finalCallReason);
 
       // Group numbers by department
       const byDept = {};
@@ -1756,7 +1804,7 @@
         numberType: n.numberType
       }))));
 
-      if (selectedLogoFile) {
+      if (hasLogo && selectedLogoFile) {
         fd.append('logo', selectedLogoFile);
       }
 

@@ -170,7 +170,7 @@
   <script src="/shared/layout.js"></script>
   <script>
     const COLS = {
-      Packages: ['packageId', 'name', 'capacity', 'pricePHP', 'brand', 'tagline', 'logoIncluded', 'status', 'createdAt'],
+      Packages: ['packageId', 'name', 'capacity', 'duration', 'pricePHP', 'brandedCalls', 'brand', 'tagline', 'logoIncluded', 'status', 'createdAt'],
       Requests: ['requestId', 'packageId', 'brandName', 'tagline', 'status', 'logoFileId', 'createdAt', 'departments', 'numbersCount', 'monthlyFeePHP', 'vatPHP', 'totalPHP', 'logoLink', 'preview'],
       Numbers: ['numberId', 'requestId', 'brandName', 'department', 'phoneE164', 'phoneDisplay', 'numberType', 'status', 'createdAt'],
       Files: ['fileId', 'requestId', 'originalName', 'storedName', 'storagePath', 'url', 'mimeType', 'sizeBytes', 'sha256', 'uploadedBy', 'uploadedAt', 'preview']
@@ -209,8 +209,16 @@
         const ok = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp', 'image/svg+xml', 'image/avif', 'image/x-icon'].includes(r.mimeType);
         return ok ? `<img class="thumb-preview" src="/api/files/${esc(r.fileId)}" onerror="this.onerror=null;this.src='/shared/assets/mobileum-logo.png';">` : '<span class="hint">Click "Open file"</span>';
       }
+      if (t === 'Packages' && k === 'duration') {
+        return esc(r[k] || '30 Days');
+      }
+      if (t === 'Packages' && k === 'brandedCalls') {
+        const val = r[k];
+        const hasVal = val !== undefined && val !== null && String(val).trim() !== '' && Number(val) > 0;
+        return hasVal ? esc(Number(val).toLocaleString()) : '—';
+      }
       if (MONEY.has(k)) {
-        return `<span class="peso font-weight:600;">${esc(peso(r[k]))}</span>`;
+        return `<span class="peso" style="font-weight:600;">${esc(peso(r[k]))}</span>`;
       }
       if (k === 'status') {
         return `<span class="badge ${esc(r[k])}">${esc(r[k])}</span>`;

@@ -289,52 +289,84 @@ a:hover {
   overflow-y: auto;
 }
 
-.nav-item {
+.app-sidebar .nav-item {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 0 12px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
   border-radius: var(--radius-md);
   color: #A0AEC0;
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.25;
   cursor: pointer;
-  transition: all var(--trans-fast);
+  transition: color var(--trans-fast), background-color var(--trans-fast), border-color var(--trans-fast);
   border: 1px solid transparent;
   background: transparent;
+  box-shadow: none;
   text-align: left;
   width: 100%;
+  box-sizing: border-box;
 }
 
-.nav-item:hover {
+.app-sidebar .nav-item:hover {
   color: #FFFFFF;
   background-color: rgba(255, 255, 255, 0.06);
+  border-color: transparent;
   text-decoration: none;
 }
 
-.nav-item.active {
+.app-sidebar .nav-item.active,
+.app-sidebar .nav-item.active:hover {
   color: #FFFFFF;
   background: linear-gradient(90deg, rgba(0, 0, 255, 0.4) 0%, rgba(34, 211, 238, 0.15) 100%);
   border-color: rgba(34, 211, 238, 0.3);
   font-weight: 600;
 }
 
-.nav-item .icon {
-  width: 18px;
-  height: 18px;
-  display: flex;
+.app-sidebar .nav-item .icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   opacity: 0.8;
 }
 
-.nav-item.active .icon {
+.app-sidebar .nav-item .icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.app-sidebar .nav-item.active .icon {
   opacity: 1;
   color: var(--cyan-accent);
 }
 
-.nav-item .badge {
+.app-sidebar .nav-item .nav-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-sidebar .nav-item .badge {
   margin-left: auto;
+  flex: 0 0 auto;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  justify-content: center;
+  line-height: 1;
 }
 
 .sidebar-footer {
@@ -367,6 +399,41 @@ a:hover {
   background-color: rgba(255, 255, 255, 0.1);
   color: #FFFFFF;
   text-decoration: none;
+}
+
+.portal-link.active {
+  background: linear-gradient(90deg, rgba(0, 0, 255, 0.35) 0%, rgba(34, 211, 238, 0.12) 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  font-weight: 600;
+}
+
+/* Shared corner remove icon button for request rows & cards */
+.req-remove-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-rejected-border);
+  background-color: var(--status-rejected-bg);
+  color: var(--status-rejected);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  flex: 0 0 28px;
+  transition: all var(--trans-fast);
+}
+
+.req-remove-btn:hover {
+  background-color: #FED7D7;
+  border-color: #FCA5A5;
+  color: #991B1B;
 }
 
 /* ==========================================================================

@@ -5,6 +5,161 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mobileum Caller ID &middot; Operator Portal</title>
   <link rel="stylesheet" href="/shared/common.css">
+  <style>
+    /* Packages tab layout & aligned form grid */
+    .pkg-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .pkg-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+      margin-top: 14px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    .pkg-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .pkg-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .pkg-field label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--deep-navy);
+    }
+
+    .pkg-field input[type="text"],
+    .pkg-field input[type="number"] {
+      margin-top: auto;
+      width: 100%;
+      height: 42px;
+      min-height: 42px;
+      padding: 0 14px;
+      font-family: var(--font-family);
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 1px 2px rgba(10, 16, 48, 0.02);
+      box-sizing: border-box;
+      transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
+    }
+
+    .pkg-field input[type="text"]:focus,
+    .pkg-field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.12);
+    }
+
+    .pkg-features-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 28px;
+      margin-top: 6px;
+    }
+
+    .pkg-feature-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--deep-navy);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pkg-feature-check input[type="checkbox"] {
+      margin: 0;
+      flex: 0 0 auto;
+    }
+
+    .pkg-table th,
+    .pkg-table td {
+      padding: 12px 14px;
+    }
+
+    .pkg-duration-cell,
+    .pkg-duration-chip {
+      white-space: nowrap;
+    }
+
+    .pkg-duration-chip {
+      font-size: 11px;
+      margin: 0;
+    }
+
+    .pkg-options-cell {
+      min-width: 140px;
+    }
+
+    .pkg-options-cell .chip {
+      font-size: 10.5px;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .pkg-price-sub {
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .pkg-action-cell {
+      width: 96px;
+    }
+
+    .pkg-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: stretch;
+      min-width: 76px;
+    }
+
+    .pkg-actions .btn {
+      width: 100%;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* Request row action group (uses shared .req-remove-btn from common.css) */
+    .req-row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .pkg-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .pkg-features-row {
+        gap: 10px 20px;
+      }
+    }
+  </style>
 </head>
 <body>
   <!-- Hidden legacy header links for backward compatibility -->
@@ -74,36 +229,36 @@
 
   <!-- TAB 2: PACKAGES -->
   <div data-tab-panel="packages" style="display:none;">
-    <div class="grid-2">
+    <div class="pkg-layout">
       <!-- Create package card -->
-      <div class="card">
+      <div class="card" id="pkgFormCard">
         <div class="card-header">
           <h2 class="card-title">Create and Publish Package</h2>
         </div>
-        <p class="hint">Define caller-ID tiers for enterprises in the Philippines (12% VAT applied automatically).</p>
-        
-        <div class="form-group">
-          <label for="pName">Package Name <span class="req-star">*</span></label>
-          <input id="pName" placeholder="e.g. Bank Standard">
-        </div>
+        <p class="hint" style="margin-bottom:4px;">Define caller-ID tiers for enterprises in the Philippines (12% VAT applied automatically).</p>
 
-        <div class="row" style="margin-top:0;">
-          <div style="flex:1" class="form-group">
+        <div class="pkg-form-grid">
+          <div class="pkg-field pkg-field-full">
+            <label for="pName">Package Name <span class="req-star">*</span></label>
+            <input type="text" id="pName" placeholder="e.g. Bank Standard">
+          </div>
+
+          <div class="pkg-field">
             <label for="pCap">Number Capacity <span class="req-star">*</span></label>
             <input id="pCap" type="number" min="1" value="5">
           </div>
-          <div style="flex:1" class="form-group">
+
+          <div class="pkg-field">
             <label for="pPrice">Monthly Price (₱ PHP, before VAT) <span class="req-star">*</span></label>
             <input id="pPrice" type="number" min="0" step="0.01" value="15000">
           </div>
-        </div>
 
-        <div class="row" style="margin-top:0;">
-          <div style="flex:1" class="form-group">
+          <div class="pkg-field">
             <label for="pDuration">Pack Duration</label>
-            <input id="pDuration" placeholder="e.g. 30 Days" value="30 Days">
+            <input type="text" id="pDuration" placeholder="e.g. 30 Days" value="30 Days">
           </div>
-          <div style="flex:1" class="form-group">
+
+          <div class="pkg-field">
             <label for="pCalls">No. of Branded Calls</label>
             <input id="pCalls" type="number" min="1000" step="1000" placeholder="e.g. 50000" value="50000">
           </div>
@@ -111,14 +266,14 @@
 
         <div class="form-group">
           <label>Included Features</label>
-          <div class="row" style="margin-top:6px;gap:20px;">
-            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <div class="pkg-features-row">
+            <label class="pkg-feature-check">
               <input type="checkbox" id="pBrand" checked> Official Brand Name
             </label>
-            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <label class="pkg-feature-check">
               <input type="checkbox" id="pTag"> Tagline Support
             </label>
-            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <label class="pkg-feature-check">
               <input type="checkbox" id="pLogo" checked> Logo Display
             </label>
           </div>
@@ -299,6 +454,8 @@
       defaultTab: 'dashboard'
     });
 
+    const isPkgFlagOn = v => v === true || v === 'true' || v === 1 || v === 'TRUE';
+
     // Publish Package
     async function publish() {
       const m = $('pMsg');
@@ -307,20 +464,26 @@
       const name = $('pName').value.trim();
       const cap = Number($('pCap').value);
       const price = parseFloat($('pPrice').value || '0');
-      const duration = ($('pDuration')?.value || '30 Days').trim();
-      const calls = Number($('pCalls')?.value || 50000);
+      const duration = ($('pDuration')?.value || '').trim() || '30 Days';
+      const rawCalls = ($('pCalls')?.value || '').trim();
+      const calls = rawCalls === '' ? '' : Number(rawCalls);
 
       if (!name) {
         m.className = 'msg err';
         m.textContent = 'Package name is required';
         return;
       }
+      if (rawCalls !== '' && (!Number.isFinite(calls) || calls < 0)) {
+        m.className = 'msg err';
+        m.textContent = 'No. of Branded Calls must be a valid number';
+        return;
+      }
 
+      const isEditing = !!editingPackageId;
       btn.disabled = true;
-      btn.innerHTML = dotsLoader() + ' Publishing...';
+      btn.innerHTML = dotsLoader() + (isEditing ? ' Saving...' : ' Publishing...');
 
       try {
-        const isEditing = !!editingPackageId;
         const p = await api(isEditing ? '/api/packages/' + encodeURIComponent(editingPackageId) : '/api/packages', {
           method: isEditing ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -359,26 +522,34 @@
       $('pName').value = p.name;
       $('pCap').value = p.capacity;
       $('pPrice').value = p.pricePHP;
-      if ($('pDuration')) $('pDuration').value = p.duration || '30 Days';
-      if ($('pCalls')) $('pCalls').value = p.brandedCalls || 50000;
-      $('pBrand').checked = p.brand === true || p.brand === 'true';
-      $('pTag').checked = p.callReason === true || p.callReason === 'true' || p.tagline === true || p.tagline === 'true';
-      $('pLogo').checked = p.logoIncluded === true || p.logoIncluded === 'true';
+      if ($('pDuration')) $('pDuration').value = (p.duration && String(p.duration).trim()) ? p.duration : '30 Days';
+      const hasCalls = p.brandedCalls !== undefined && p.brandedCalls !== null && String(p.brandedCalls).trim() !== '' && Number(p.brandedCalls) > 0;
+      if ($('pCalls')) $('pCalls').value = hasCalls ? p.brandedCalls : '';
+      $('pBrand').checked = isPkgFlagOn(p.brand);
+      $('pTag').checked = isPkgFlagOn(p.callReason) || isPkgFlagOn(p.tagline);
+      $('pLogo').checked = isPkgFlagOn(p.logoIncluded);
       $('btnPublish').textContent = 'Save Changes';
       $('btnCancelPackageEdit').style.display = 'inline-flex';
       $('pMsg').className = 'msg';
       $('pMsg').textContent = `Editing ${p.name}`;
       feeHint();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('pkgFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('pName').focus({ preventScroll: true });
     }
 
     function cancelPackageEdit() {
       editingPackageId = null;
       $('pName').value = '';
+      $('pCap').value = '5';
+      $('pPrice').value = '15000';
       if ($('pDuration')) $('pDuration').value = '30 Days';
       if ($('pCalls')) $('pCalls').value = '50000';
+      $('pBrand').checked = true;
+      $('pTag').checked = false;
+      $('pLogo').checked = true;
       $('btnPublish').textContent = 'Publish Package';
       $('btnCancelPackageEdit').style.display = 'none';
+      feeHint();
     }
 
     // Remove Package (Removes from Operator & Enterprise selector)
@@ -614,11 +785,12 @@
 
     // Live VAT calculation
     function feeHint() {
-      const v = parseFloat($('pPrice').value || '0');
-      const vat = v * 0.12;
+      const v = parseFloat($('pPrice').value || '0') || 0;
+      const vat = Math.round(v * 12) / 100;
+      const total = Math.round((v + vat) * 100) / 100;
       $('feeHint').innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-          <span>Customer pays: <strong class="peso" style="color:var(--deep-navy);font-size:14px;">${peso(v + vat)}</strong> / month</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px;">
+          <span>Customer pays: <strong class="peso" style="color:var(--deep-navy);font-size:14px;">${peso(total)}</strong> / month</span>
           <span class="hint" style="color:var(--text-muted);">(${peso(v)} fee + 12% VAT ${peso(vat)})</span>
         </div>
       `;
@@ -634,8 +806,10 @@
 
     function filterRequests() {
       const query = ($('reqSearch')?.value || '').toLowerCase().trim();
+      const deletedReqs = getSharedList('deleted_requests');
 
       let filtered = allRequests.filter(r => {
+        if (deletedReqs.includes(r.requestId)) return false;
         if (activeFilter !== 'all' && r.status !== activeFilter) return false;
 
         if (!query) return true;
@@ -693,13 +867,35 @@
               ${r.status === 'rejected' && r.remarks ? `<div class="hint" style="color:var(--status-rejected);font-size:10.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.remarks)}">Note: ${esc(r.remarks)}</div>` : ''}
             </td>
             <td>
-              <button class="btn sm" onclick="event.stopPropagation();openRequestDrawer('${esc(r.requestId)}')">
-                Review &rarr;
-              </button>
+              <div class="req-row-actions">
+                <button class="btn sm" onclick="event.stopPropagation();openRequestDrawer('${esc(r.requestId)}')">
+                  Review &rarr;
+                </button>
+                <button type="button" class="req-remove-btn" title="Remove request" aria-label="Remove request ${esc(r.requestId)}" onclick="event.stopPropagation();removeRequest('${esc(r.requestId)}')">&times;</button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function removeRequest(requestId) {
+      const r = allRequests.find(x => x.requestId === requestId);
+      const label = r ? `${r.brandName} (${r.requestId})` : requestId;
+      showConfirmModal({
+        title: 'Remove Request',
+        message: `Are you sure you want to remove request ${label} from view?`,
+        confirmText: 'Remove',
+        confirmClass: 'no',
+        onConfirm: () => {
+          addToSharedList('deleted_requests', requestId);
+          if (selectedReq && selectedReq.requestId === requestId) closeDrawer();
+          showToast('Request Removed', `Request ${requestId} removed from list.`, 'info');
+          updateStatCounts();
+          filterRequests();
+          renderDashboardActivity();
+        }
+      });
     }
 
     let selectedNumIds = new Set();
@@ -1096,7 +1292,7 @@
       }
 
       $('pkgs').innerHTML = `
-        <table class="data-table">
+        <table class="data-table pkg-table">
           <thead>
             <tr>
               <th>Package Name</th>
@@ -1111,27 +1307,34 @@
           </thead>
           <tbody>
             ${displayPkgs.map(p => {
-              const duration = p.duration || '30 Days';
-              const calls = p.brandedCalls ? Number(p.brandedCalls).toLocaleString() : '50,000';
+              const duration = (p.duration && String(p.duration).trim()) ? String(p.duration).trim() : '30 Days';
+              const hasCalls = p.brandedCalls !== undefined && p.brandedCalls !== null && String(p.brandedCalls).trim() !== '' && Number(p.brandedCalls) > 0;
+              const callsHtml = hasCalls
+                ? `<span class="peso" style="font-weight:600;">${Number(p.brandedCalls).toLocaleString()}</span> calls`
+                : `<span class="hint">&mdash;</span>`;
+              const priceVal = Number(p.pricePHP || 0);
+              const totalWithVat = Math.round(priceVal * 112) / 100;
               return `
                 <tr>
                   <td><strong>${esc(p.name)}</strong></td>
-                  <td><span class="chip" style="font-size:11px;">${esc(duration)}</span></td>
-                  <td><strong>${p.capacity}</strong> numbers</td>
-                  <td><span class="peso font-weight:600;">${calls}</span> calls</td>
+                  <td class="pkg-duration-cell"><span class="chip pkg-duration-chip">${esc(duration)}</span></td>
+                  <td style="white-space:nowrap;"><strong>${p.capacity}</strong> numbers</td>
+                  <td style="white-space:nowrap;">${callsHtml}</td>
                   <td>
-                    <span class="peso font-weight:600;">${peso(p.pricePHP)}</span>
-                    <div class="hint">With 12% VAT: ${peso(p.pricePHP * 1.12)}</div>
+                    <span class="peso" style="font-weight:600;">${peso(priceVal)}</span>
+                    <div class="hint pkg-price-sub">With 12% VAT: ${peso(totalWithVat)}</div>
                   </td>
-                  <td>
-                    ${p.brand ? '<span class="chip" style="font-size:10.5px;">Brand</span>' : ''}
-                    ${p.callReason || p.tagline ? '<span class="chip" style="font-size:10.5px;">Call Reason</span>' : ''}
-                    ${p.logoIncluded ? '<span class="chip" style="font-size:10.5px;">Logo</span>' : ''}
+                  <td class="pkg-options-cell">
+                    ${isPkgFlagOn(p.brand) ? '<span class="chip">Brand</span>' : ''}
+                    ${isPkgFlagOn(p.callReason) || isPkgFlagOn(p.tagline) ? '<span class="chip">Call Reason</span>' : ''}
+                    ${isPkgFlagOn(p.logoIncluded) ? '<span class="chip">Logo</span>' : ''}
                   </td>
                   <td><span class="badge approved">${esc(p.status)}</span></td>
-                  <td>
-                    <button class="btn sm" onclick="editPackage('${esc(p.packageId)}')">Edit</button>
-                    <button class="btn sm no" onclick="removePackage('${esc(p.packageId)}')">Remove</button>
+                  <td class="pkg-action-cell">
+                    <div class="pkg-actions">
+                      <button type="button" class="btn sm" onclick="editPackage('${esc(p.packageId)}')">Edit</button>
+                      <button type="button" class="btn sm no" onclick="removePackage('${esc(p.packageId)}')">Remove</button>
+                    </div>
                   </td>
                 </tr>
               `;
@@ -1269,8 +1472,9 @@
 
     function updateStatCounts() {
       const deletedNums = getSharedList('deleted_numbers');
+      const deletedReqs = getSharedList('deleted_requests');
 
-      const activeReqs = allRequests;
+      const activeReqs = allRequests.filter(r => !deletedReqs.includes(r.requestId));
       const activePkgs = allPackages;
       const activeNums = allNumbers.filter(n => !deletedNums.includes(n.phoneE164));
 

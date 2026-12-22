@@ -83,7 +83,7 @@
     const navItemsHtml = tabs.map(t => `
       <button class="nav-item ${t.id === currentTab ? 'active' : ''}" data-tab="${t.id}" id="nav_${t.id}">
         <span class="icon">${ICONS[t.icon] || ICONS.dashboard}</span>
-        <span>${t.label}</span>
+        <span class="nav-label">${t.label}</span>
         ${t.badgeId ? `<span class="badge" id="${t.badgeId}" style="display:none">0</span>` : ''}
       </button>
     `).join('');

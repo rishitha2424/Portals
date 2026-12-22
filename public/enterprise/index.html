@@ -192,6 +192,44 @@
     .collapsible-card.open .collapsible-chevron {
       transform: rotate(180deg);
     }
+
+    /* Light-blue tile effect for each section */
+    .section-tile {
+      background: linear-gradient(180deg, #EEF5FF 0%, #F7FAFF 100%);
+      border: 1px solid #D2E2FA;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(10, 40, 120, 0.05);
+      transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
+    }
+    .section-tile:hover {
+      border-color: #B4CEF7;
+      box-shadow: 0 2px 8px rgba(10, 40, 120, 0.07);
+    }
+    .section-tile-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .section-tile .file-drop-zone {
+      background: #FFFFFF;
+      border-color: #C7DAF8;
+    }
+    .section-tile .file-drop-zone:hover {
+      background: #F0F6FF;
+      border-color: var(--primary-blue);
+    }
+    .section-tile .num-counter-bar {
+      background: #FFFFFF;
+      border-color: #D2E2FA;
+    }
+    .card.section-tile-card {
+      background: linear-gradient(180deg, #EEF5FF 0%, #F7FAFF 100%);
+      border: 1px solid #D2E2FA;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(10, 40, 120, 0.05);
+    }
   </style>
 </head>
 <body>
@@ -212,7 +250,7 @@
        TAB 1: SUBSCRIPTION MANAGEMENT (Single Screen - No Steps)
        ======================================================================= -->
   <div data-tab-panel="subscription">
-    <div class="card" style="margin-bottom:20px;">
+    <div class="card section-tile-card" style="margin-bottom:20px;">
       <div class="card-header" style="flex-wrap:wrap;gap:12px;">
         <div>
           <h2 class="card-title">Subscription Management</h2>
@@ -265,22 +303,22 @@
         </div>
       </div>
 
-      <div class="grid-2" style="gap:24px;">
+      <div class="grid-2" style="gap:20px;align-items:start;">
         <!-- Left: Brand Identity Elements -->
-        <div>
+        <div class="section-tile">
           <div class="form-group">
             <label for="brand">Brand Name <span class="req-star">*</span></label>
-            <input id="brand" maxlength="80" placeholder="e.g. Bank of the Philippine Islands" oninput="updateLivePreview()">
+            <input type="text" id="brand" maxlength="80" placeholder="e.g. Bank of the Philippine Islands" oninput="updateLivePreview()">
             <div id="brandErr" class="field-error" style="display:none;">Brand name is mandatory.</div>
           </div>
 
           <div class="form-group">
             <label for="callReason">Call Reason <span class="hint" style="display:inline;font-weight:normal;">(replaces tagline; displayed below logo on customer screens)</span></label>
-            <input id="callReason" maxlength="120" placeholder="e.g. Happy Diwali! Special Festive Loan Offers or Credit Card Fraud Helpline" oninput="updateLivePreview()">
+            <input type="text" id="callReason" maxlength="120" placeholder="e.g. Happy Diwali! Special Festive Loan Offers or Credit Card Fraud Helpline" oninput="updateLivePreview()">
             <div class="hint" style="margin-top:4px;">Allows dynamic seasonal greetings, promotion notices, or department reason.</div>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" style="margin-bottom:0;">
             <label for="logo">Brand Logo (PNG, JPG, SVG &middot; max 5MB)</label>
             <div class="file-drop-zone" onclick="$('logo').click()">
               <input id="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" style="display:none;" onchange="handleLogoSelect(this)">
@@ -291,7 +329,7 @@
             <div id="logoErr" class="field-error" style="display:none;margin-top:6px;"></div>
 
             <!-- Upload preview & validation box -->
-            <div id="logoPreviewBox" style="display:none;margin-top:12px;padding:12px;background:#F8FAFD;border:1px solid var(--border);border-radius:var(--radius-md);align-items:center;gap:14px;">
+            <div id="logoPreviewBox" style="display:none;margin-top:12px;padding:12px;background:#FFFFFF;border:1px solid #D2E2FA;border-radius:var(--radius-md);align-items:center;gap:14px;">
               <div style="width:56px;height:56px;border-radius:var(--radius-sm);background:#FFFFFF;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;">
                 <img id="logoPreviewImg" src="" alt="Logo Preview" style="max-width:100%;max-height:100%;object-fit:contain;">
               </div>
@@ -306,87 +344,91 @@
         </div>
 
         <!-- Right: Departments & Numbers Selection (~500 numbers support) -->
-        <div>
+        <div class="section-tile-col">
           <!-- Department Selection & Management Bar -->
-          <div class="form-group" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:6px;">
-              <label for="targetDeptSelect" style="margin:0;">Target Department <span class="req-star">*</span></label>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="btn sm" onclick="openDeptManagerModal()" style="padding:2px 8px;font-size:11.5px;">✎ Add / Rename Departments</button>
+          <div class="section-tile">
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <label for="targetDeptSelect" style="margin:0;">Target Department <span class="req-star">*</span></label>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn sm" onclick="openDeptManagerModal()" style="padding:2px 8px;font-size:11.5px;">✎ Add / Rename Departments</button>
+                </div>
               </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="targetDeptSelect" style="flex:1;font-size:13px;font-weight:600;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);" onchange="handleTargetDeptChange(this.value)">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div class="hint" style="margin-top:5px;">Select a department first, then auto-generate or assign numbers for it below.</div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <select id="targetDeptSelect" style="flex:1;font-size:13px;font-weight:600;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);" onchange="handleTargetDeptChange(this.value)">
-                <!-- Populated dynamically -->
-              </select>
-            </div>
-            <div class="hint" style="margin-top:3px;">Select a department first, then auto-generate or assign numbers for it below.</div>
           </div>
 
           <!-- Numbers Generator & Actions Toolbar -->
-          <div class="form-group" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-              <label style="margin:0;">Calling Numbers (+63) <span class="req-star">*</span></label>
-              <span id="capacityPlanHint" class="hint" style="margin:0;font-size:11px;font-weight:600;color:var(--deep-navy);">Max 500 Numbers</span>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-              <button type="button" class="btn sm p" onclick="addSingleRandomNumber()" style="font-weight:600;">
-                + Fill Number
-              </button>
-              <button type="button" class="btn sm no" onclick="clearAllNumbers()" style="margin-left:auto;font-size:11.5px;">
-                ✕ Clear All
-              </button>
-            </div>
-
-            <!-- Department Count Filter Pills -->
-            <div style="margin-bottom:8px;">
-              <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;letter-spacing:0.3px;">
-                Filter &amp; Count per Department:
+          <div class="section-tile">
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <label style="margin:0;">Calling Numbers (+63) <span class="req-star">*</span></label>
+                <span id="capacityPlanHint" class="hint" style="margin:0;font-size:11px;font-weight:600;color:var(--deep-navy);">Max 500 Numbers</span>
               </div>
-              <div id="formDeptFilterPills" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                <!-- Populated dynamically -->
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <button type="button" class="btn sm p" onclick="addSingleRandomNumber()" style="font-weight:600;">
+                  + Fill Number
+                </button>
+                <button type="button" class="btn sm no" onclick="clearAllNumbers()" style="margin-left:auto;font-size:11.5px;">
+                  ✕ Clear All
+                </button>
               </div>
-            </div>
 
-            <!-- Assigned Numbers Table / List Container -->
-            <div class="table-wrap" style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:#FFFFFF;">
-              <table class="data-table" style="font-size:12px;margin:0;">
-                <thead style="position:sticky;top:0;background:#F8FAFD;z-index:2;">
-                  <tr>
-                    <th style="width:36px;">#</th>
-                    <th>Calling Number (+63) <span class="hint" style="display:inline;font-weight:normal;">(Editable)</span></th>
-                    <th>Department <span class="req-star">*</span></th>
-                    <th style="width:70px;">Type</th>
-                    <th style="width:85px;text-align:right;">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="assignedNumbersTableBody">
-                  <tr>
-                    <td colspan="5" class="empty-state" style="padding:18px;">
-                      No calling numbers added yet.<br>Click <strong>"Auto-generate / Add number"</strong> or <strong>"Generate N numbers"</strong> above.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+              <!-- Department Count Filter Pills -->
+              <div style="margin-bottom:8px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;letter-spacing:0.3px;">
+                  Filter &amp; Count per Department:
+                </div>
+                <div id="formDeptFilterPills" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
 
-            <!-- Numbers Counter & Validation Bar -->
-            <div class="num-counter-bar" id="numCounterBar" style="margin-top:8px;">
-              <div>Total: <strong id="cntTotalNums" style="color:var(--deep-navy);">0</strong></div>
-              <div style="color:var(--border);">|</div>
-              <div>Valid (+63): <strong id="cntValidNums" style="color:var(--status-approved);">0</strong></div>
-              <div style="color:var(--border);">|</div>
-              <div>Invalid: <strong id="cntInvalidNums" style="color:var(--status-rejected);">0</strong></div>
-              <div style="color:var(--border);">|</div>
-              <div>Duplicates: <strong id="cntDupNums" style="color:var(--status-pending);">0</strong></div>
+              <!-- Assigned Numbers Table / List Container -->
+              <div class="table-wrap" style="max-height:240px;overflow-y:auto;border:1px solid #D2E2FA;border-radius:var(--radius-sm);background:#FFFFFF;">
+                <table class="data-table" style="font-size:12px;margin:0;">
+                  <thead style="position:sticky;top:0;background:#F8FAFD;z-index:2;">
+                    <tr>
+                      <th style="width:36px;">#</th>
+                      <th>Calling Number (+63) <span class="hint" style="display:inline;font-weight:normal;">(Editable)</span></th>
+                      <th>Department <span class="req-star">*</span></th>
+                      <th style="width:70px;">Type</th>
+                      <th style="width:85px;text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assignedNumbersTableBody">
+                    <tr>
+                      <td colspan="5" class="empty-state" style="padding:18px;">
+                        No calling numbers added yet.<br>Click <strong>"Auto-generate / Add number"</strong> or <strong>"Generate N numbers"</strong> above.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Numbers Counter & Validation Bar -->
+              <div class="num-counter-bar" id="numCounterBar" style="margin-top:8px;">
+                <div>Total: <strong id="cntTotalNums" style="color:var(--deep-navy);">0</strong></div>
+                <div style="color:var(--border);">|</div>
+                <div>Valid (+63): <strong id="cntValidNums" style="color:var(--status-approved);">0</strong></div>
+                <div style="color:var(--border);">|</div>
+                <div>Invalid: <strong id="cntInvalidNums" style="color:var(--status-rejected);">0</strong></div>
+                <div style="color:var(--border);">|</div>
+                <div>Duplicates: <strong id="cntDupNums" style="color:var(--status-pending);">0</strong></div>
+              </div>
+              <div id="bulkNumbersErr" class="field-error" style="display:none;margin-top:6px;"></div>
             </div>
-            <div id="bulkNumbersErr" class="field-error" style="display:none;margin-top:6px;"></div>
           </div>
         </div>
       </div>
 
       <!-- Live Android Customer Screen Preview & Submission Bar -->
-      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-subtle);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div class="section-tile" style="margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div style="flex:1;min-width:280px;max-width:440px;">
           <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">
             Live Customer Screen Preview (Android Caller ID)
@@ -406,7 +448,7 @@
     </div>
 
     <!-- Bottom: Brand Requests List & Approval Tracker -->
-    <div class="card">
+    <div class="card section-tile-card">
       <div class="card-header" style="flex-wrap:wrap;gap:12px;">
         <div>
           <h2 class="card-title">Brand Requests History &amp; Approval Status</h2>
@@ -427,7 +469,7 @@
        TAB 3: DEPARTMENT LINES (Editable per Enterprise)
        ======================================================================= -->
   <div data-tab-panel="departments" style="display:none;">
-    <div class="card">
+    <div class="card section-tile-card">
       <div class="card-header" style="flex-wrap:wrap;gap:12px;">
         <div>
           <h2 class="card-title">Department Lines Configuration</h2>
@@ -459,7 +501,7 @@
        TAB 4: MY NUMBERS
        ======================================================================= -->
   <div data-tab-panel="numbers" style="display:none;">
-    <div class="card">
+    <div class="card section-tile-card">
       <div class="card-header" style="flex-wrap:wrap;gap:12px;">
         <div>
           <h2 class="card-title">My Registered Phone Numbers</h2>
@@ -688,13 +730,13 @@
       '(02) 8123 4501', '(02) 8123 4502', '(02) 8123 4503', '(02) 8123 4504', '(02) 8123 4505'
     ];
 
-    // Initialize layout shell with requested tabs
+    // Initialize layout shell with requested tabs (same concise navbar model as Operator)
     const portalShell = setupPortalLayout({
       portalName: 'Mobileum Enterprise Portal',
       portalRole: 'enterprise',
       tabs: [
-        { id: 'subscription', label: 'Subscription Management', icon: 'subscription' },
-        { id: 'brand_requests', label: 'Brand Requests Management', icon: 'brand', badgeId: 'nav_badge_brand_reqs' },
+        { id: 'subscription', label: 'Subscription', icon: 'subscription' },
+        { id: 'brand_requests', label: 'Brand Requests', icon: 'brand', badgeId: 'nav_badge_brand_reqs' },
         { id: 'departments', label: 'Department Lines', icon: 'departments' },
         { id: 'numbers', label: 'My Numbers', icon: 'numbers' }
       ],
@@ -2069,9 +2111,10 @@
                 </div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex:none;">
               ${statusBadge(r.status)}
               <span class="collapsible-chevron">▼</span>
+              <button type="button" class="req-remove-btn" title="Remove request" aria-label="Remove request ${esc(r.requestId)}" onclick="event.stopPropagation();removeBrandRequest('${esc(r.requestId)}')">&times;</button>
             </div>
           </div>
 
@@ -2319,6 +2362,50 @@
     }
 
     // ---------- Main Load & Polling Loop ----------
+    function getActiveMyRequests() {
+      const deletedReqs = getSharedList('deleted_requests');
+      return myRequests.filter(r => !deletedReqs.includes(r.requestId));
+    }
+
+    function renderBrandRequestsList() {
+      const visible = getActiveMyRequests();
+      const badge = $('nav_badge_brand_reqs');
+      if (badge) {
+        badge.style.display = visible.length ? 'inline-flex' : 'none';
+        badge.className = 'badge approved';
+        badge.textContent = visible.length;
+      }
+
+      $('reqs').innerHTML = visible.length
+        ? visible.slice().reverse().map(reqHtml).join('')
+        : `
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <div class="empty-state-title">No brand requests submitted</div>
+            <div class="empty-state-desc">Use the form above to submit your organization's first brand campaign.</div>
+          </div>
+        `;
+    }
+
+    function removeBrandRequest(requestId) {
+      const r = myRequests.find(x => x.requestId === requestId);
+      const label = r ? `${r.brandName} (${r.requestId})` : requestId;
+      showConfirmModal({
+        title: 'Remove Brand Request',
+        message: `Are you sure you want to remove request ${label} from view?`,
+        confirmText: 'Remove',
+        confirmClass: 'no',
+        onConfirm: () => {
+          addToSharedList('deleted_requests', requestId);
+          if (syncChannel) {
+            try { syncChannel.postMessage({ type: 'sync_update', requestId }); } catch (e) {}
+          }
+          showToast('Request Removed', `Request ${requestId} removed from list.`, 'info');
+          renderBrandRequestsList();
+        }
+      });
+    }
+
     async function load() {
       try {
         const info = await api('/api/info');
@@ -2391,23 +2478,8 @@
         prevStatuses = new Map(myRequests.map(r => [r.requestId, r.status]));
         isInitialLoad = false;
 
-        const badge = $('nav_badge_brand_reqs');
-        if (badge) {
-          badge.style.display = myRequests.length ? 'inline-flex' : 'none';
-          badge.className = 'badge approved';
-          badge.textContent = myRequests.length;
-        }
-
-        // Render Requests List
-        $('reqs').innerHTML = myRequests.length
-          ? myRequests.slice().reverse().map(reqHtml).join('')
-          : `
-            <div class="empty-state">
-              <div class="empty-state-icon">📋</div>
-              <div class="empty-state-title">No brand requests submitted</div>
-              <div class="empty-state-desc">Use the form above to submit your organization's first brand campaign.</div>
-            </div>
-          `;
+        // Render Requests List & sidebar badge (excluding removed requests)
+        renderBrandRequestsList();
 
         renderMyNumbersTable();
 

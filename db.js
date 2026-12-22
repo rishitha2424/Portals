@@ -289,10 +289,12 @@ function applyToState(s, e) {
   if (!s.departmentLines) s.departmentLines = [];
 
   if (e.t === 'pkg') {
+    const rawCalls = e.row.brandedCalls;
+    const hasCalls = rawCalls !== undefined && rawCalls !== null && String(rawCalls).trim() !== '' && Number.isFinite(Number(rawCalls)) && Number(rawCalls) > 0;
     const row = {
       ...e.row,
-      duration: e.row.duration || '30 Days',
-      brandedCalls: Number(e.row.brandedCalls) || (Number(e.row.capacity || 5) * 10000) || 50000
+      duration: e.row.duration && String(e.row.duration).trim() ? String(e.row.duration).trim() : '30 Days',
+      brandedCalls: hasCalls ? Number(rawCalls) : ''
     };
     const existingIdx = s.packages.findIndex(p => p.packageId === row.packageId);
     if (existingIdx >= 0) {

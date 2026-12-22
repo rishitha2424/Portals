@@ -77,6 +77,33 @@ const only = (...roles) => (req, res, next) => {
 const wrap = fn => (req, res, next) => fn(req, res, next).catch(next);
 
 const activeStatus = st => st === 'pending' || st === 'approved';      // rejected registrations free their numbers
+const IMG_EXT_MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', ico: 'image/x-icon', avif: 'image/avif', svg: 'image/svg+xml' };
+function findLogoAsset(fileId, fileRec) {
+  if (fileRec) {
+    const previewable = PREVIEWABLE.has(fileRec.mimeType) && (fileRec.mimeType || '').startsWith('image/');
+    return { logoUrl: `/api/files/${fileRec.fileId}`, previewable, fileName: fileRec.originalName || null, mimeType: fileRec.mimeType || null, sizeBytes: fileRec.sizeBytes || null };
+  }
+  if (!fileId) return { logoUrl: null, previewable: false, fileName: null, mimeType: null, sizeBytes: null };
+  const mem = db.getInMemoryFile(fileId);
+  if (mem && mem.buffer && (mem.mimeType || '').startsWith('image/') && PREVIEWABLE.has(mem.mimeType)) {
+    return { logoUrl: `/api/files/${fileId}`, previewable: true, fileName: mem.originalName || fileId, mimeType: mem.mimeType, sizeBytes: mem.buffer.length };
+  }
+  const dirs = [db.STORAGE_DIR, path.join(db.SHARED_DIR, 'storage', 'logos'), path.join(__dirname, 'shared', 'storage', 'logos')];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
+    try {
+      const match = fs.readdirSync(dir).find(fn => fn === fileId || fn.startsWith(fileId + '.'));
+      if (match) {
+        const ext = path.extname(match).slice(1).toLowerCase();
+        const mimeType = IMG_EXT_MIME[ext];
+        if (!mimeType || !PREVIEWABLE.has(mimeType)) continue;
+        const st = fs.statSync(path.join(dir, match));
+        return { logoUrl: `/api/files/${fileId}`, previewable: true, fileName: match, mimeType, sizeBytes: st.size };
+      }
+    } catch (e) {}
+  }
+  return { logoUrl: null, previewable: false, fileName: null, mimeType: null, sizeBytes: null };
+}
 function decorate(s) {
   const files = Object.fromEntries((s.files || []).map(f => [f.fileId, f])), pk = Object.fromEntries((s.packages || []).map(p => [p.packageId, p]));
   return (s.requests || []).map(r => {
@@ -93,7 +120,8 @@ function decorate(s) {
       createdAt: n.createdAt
     }));
     const derivedStatus = numbers.length ? db.deriveRequestStatus(numbers) : (r.status || 'pending');
-    const logoUrl = f ? `/api/files/${f.fileId}` : (r.logoUrl || null);
+    const asset = findLogoAsset(r.logoFileId, f);
+    const logoUrl = asset.logoUrl || r.logoUrl || null;
     const callReason = r.callReason || r.tagline || '';
     return {
       ...r,
@@ -104,10 +132,10 @@ function decorate(s) {
       packageName: p ? p.name : '',
       numbers,
       numbersCount: numbers.length,
-      fileName: f ? f.originalName : null,
-      mimeType: f ? f.mimeType : null,
-      sizeBytes: f ? f.sizeBytes : null,
-      previewable: f ? PREVIEWABLE.has(f.mimeType) && f.mimeType.startsWith('image/') : false,
+      fileName: asset.fileName,
+      mimeType: asset.mimeType,
+      sizeBytes: asset.sizeBytes,
+      previewable: asset.previewable,
       logoUrl
     };
   });
@@ -135,7 +163,8 @@ function lookup(s, input) {
   }
 
   const f = (s.files || []).find(x => x.fileId === q.logoFileId);
-  const logoUrl = f && f.mimeType && f.mimeType.startsWith('image/') && PREVIEWABLE.has(f.mimeType) ? `/api/files/${f.fileId}` : (q.logoUrl || null);
+  const asset = findLogoAsset(q.logoFileId, f);
+  const logoUrl = asset.previewable ? asset.logoUrl : (q.logoUrl || null);
   const callReason = q.callReason || q.tagline || '';
   return { ...base, registered: true, verified: true, brandName: q.brandName, callReason, tagline: callReason, department: hit.department, logoUrl };
 }
@@ -155,11 +184,15 @@ app.get('/api/packages', wrap(async (req, res) => {
   const s = await db.readAll();
   const isEnterprise = ROLE === 'enterprise' || req.query.role === 'enterprise' || (req.headers.referer && req.headers.referer.includes('/enterprise'));
   res.set('Cache-Control', 'no-store');
-  res.json(s.packages.filter(p => p.status !== 'removed' && (!isEnterprise || p.status === 'published')).map(p => ({
-    ...p,
-    duration: p.duration || '30 Days',
-    brandedCalls: Number(p.brandedCalls) || (Number(p.capacity || 5) * 10000) || 50000
-  })));
+  res.json(s.packages.filter(p => p.status !== 'removed' && (!isEnterprise || p.status === 'published')).map(p => {
+    const rawCalls = p.brandedCalls;
+    const hasCalls = rawCalls !== undefined && rawCalls !== null && String(rawCalls).trim() !== '' && Number.isFinite(Number(rawCalls)) && Number(rawCalls) > 0;
+    return {
+      ...p,
+      duration: p.duration && String(p.duration).trim() ? String(p.duration).trim() : '30 Days',
+      brandedCalls: hasCalls ? Number(rawCalls) : ''
+    };
+  }));
 }));
 app.get('/api/requests', only('operator', 'enterprise'), wrap(async (_req, res) => res.json(decorate(await db.readAll()))));
 // registered numbers (the customer phone uses this to offer demo callers) and the caller-ID lookup
@@ -194,14 +227,18 @@ app.post('/api/packages', only('operator', 'enterprise'), wrap(async (req, res) 
   if (isNaN(price) || price < 0) {
     return res.status(400).json({ error: 'price must be an amount in Philippine pesos (₱), 0 or more' });
   }
-  const calls = Number(brandedCalls) || (cap * 10000) || 50000;
+  const hasCalls = brandedCalls !== undefined && brandedCalls !== null && String(brandedCalls).trim() !== '';
+  const calls = hasCalls ? Number(brandedCalls) : '';
+  if (hasCalls && (!Number.isFinite(calls) || calls < 0)) {
+    return res.status(400).json({ error: 'brandedCalls must be a valid non-negative number' });
+  }
   const row = {
     packageId: db.newId('PKG'),
     name: name.trim().slice(0, 80),
     capacity: cap,
-    duration: String(duration || '30 Days').trim().slice(0, 30),
+    duration: String(duration || '30 Days').trim().slice(0, 30) || '30 Days',
     pricePHP: PH.round2(price),
-    brandedCalls: calls,
+    brandedCalls: calls === 0 ? '' : calls,
     brand: truthy(brand),
     callReason: truthy(callReason !== undefined ? callReason : tagline),
     tagline: truthy(callReason !== undefined ? callReason : tagline),
@@ -229,12 +266,28 @@ async function updatePackage(req, res) {
     return res.status(400).json({ error: 'price must be an amount in Philippine pesos (₱), 0 or more' });
   }
 
-  const calls = body.brandedCalls !== undefined ? Number(body.brandedCalls) : (Number(current.brandedCalls) || (capacity * 10000) || 50000);
+  let calls;
+  if (body.brandedCalls !== undefined) {
+    const rawCalls = body.brandedCalls;
+    const hasCalls = rawCalls !== null && String(rawCalls).trim() !== '';
+    if (hasCalls) {
+      const parsed = Number(rawCalls);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        return res.status(400).json({ error: 'brandedCalls must be a valid non-negative number' });
+      }
+      calls = parsed === 0 ? '' : parsed;
+    } else {
+      calls = '';
+    }
+  } else {
+    const rawCurrent = current.brandedCalls;
+    calls = (rawCurrent !== undefined && rawCurrent !== null && String(rawCurrent).trim() !== '' && Number(rawCurrent) > 0) ? Number(rawCurrent) : '';
+  }
   const row = {
     ...current,
     name: name.slice(0, 80),
     capacity,
-    duration: body.duration !== undefined ? String(body.duration).trim().slice(0, 30) : (current.duration || '30 Days'),
+    duration: body.duration !== undefined ? (String(body.duration).trim().slice(0, 30) || '30 Days') : (current.duration && String(current.duration).trim() ? String(current.duration).trim() : '30 Days'),
     pricePHP: PH.round2(pricePHP),
     brandedCalls: calls,
     brand: body.brand === undefined ? truthy(current.brand) : truthy(body.brand),
@@ -408,13 +461,18 @@ app.post('/api/sync', wrap(async (req, res) => {
   for (const p of packages) {
     if (!p || !p.packageId || deletedPackageIds.includes(p.packageId)) continue;
     if (!existingPkgs.has(p.packageId)) {
+      const rawCalls = p.brandedCalls;
+      const hasCalls = rawCalls !== undefined && rawCalls !== null && String(rawCalls).trim() !== '' && Number.isFinite(Number(rawCalls)) && Number(rawCalls) > 0;
       const row = {
         packageId: p.packageId,
         name: String(p.name || '').trim().slice(0, 80),
         capacity: Number(p.capacity) || 5,
+        duration: String(p.duration || '30 Days').trim().slice(0, 30) || '30 Days',
         pricePHP: PH.round2(Number(p.pricePHP) || 0),
+        brandedCalls: hasCalls ? Number(rawCalls) : '',
         brand: truthy(p.brand),
-        tagline: truthy(p.tagline),
+        callReason: truthy(p.callReason !== undefined ? p.callReason : p.tagline),
+        tagline: truthy(p.callReason !== undefined ? p.callReason : p.tagline),
         logoIncluded: truthy(p.logoIncluded),
         status: p.status || 'published',
         createdAt: p.createdAt || new Date().toISOString()

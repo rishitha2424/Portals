@@ -151,6 +151,129 @@
       white-space: nowrap;
     }
 
+    /* Full-page Request Review view (reuses #reqDrawer with zero logic changes) */
+    #reqDrawerBackdrop {
+      display: none !important;
+    }
+
+    #reqDrawer.drawer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      background: var(--page-bg);
+      box-shadow: none;
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 150ms ease, visibility 150ms ease;
+      z-index: 1001;
+    }
+
+    #reqDrawer.drawer.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #reqDrawer .drawer-header {
+      background: #FFFFFF;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .review-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    #reqDrawer .drawer-body {
+      padding: 24px 28px 32px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .review-page-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .review-status-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-top-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .review-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .review-card h4 {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--deep-navy);
+    }
+
+    #reqDrawer .drawer-footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      padding: 14px 28px;
+      justify-content: center;
+    }
+
+    .review-footer-inner {
+      width: 100%;
+      max-width: 1240px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #reqDrawer .table-wrap {
+      max-height: 420px !important;
+    }
+
+    @media (max-width: 900px) {
+      .review-top-grid {
+        grid-template-columns: 1fr;
+      }
+      #reqDrawer .drawer-header,
+      #reqDrawer .drawer-body,
+      #reqDrawer .drawer-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
     @media (max-width: 640px) {
       .pkg-form-grid {
         grid-template-columns: 1fr;
@@ -1153,13 +1276,16 @@
     </div>
   </div>
 
-  <!-- SLIDE-OVER DRAWER FOR REQUEST REVIEW -->
+  <!-- FULL-PAGE REQUEST REVIEW -->
   <div class="drawer-backdrop" id="reqDrawerBackdrop" onclick="closeDrawer()"></div>
   <aside class="drawer" id="reqDrawer" aria-label="Request Review Details">
     <div class="drawer-header">
-      <div>
-        <h3 class="drawer-title" id="drawerBankName">Bank Details</h3>
-        <span class="hint" id="drawerReqId">REQ-...</span>
+      <div class="review-header-left">
+        <button type="button" class="btn sm" onclick="closeDrawer()">&larr; Back</button>
+        <div>
+          <h3 class="drawer-title" id="drawerBankName">Bank Details</h3>
+          <span class="hint" id="drawerReqId">REQ-...</span>
+        </div>
       </div>
       <button class="drawer-close" onclick="closeDrawer()" title="Close">&times;</button>
     </div>
@@ -1571,8 +1697,16 @@
       renderRequestsTable(filtered);
     }
 
+    let lastReqTableSig = '';
+    let lastPkgTableSig = '';
+    let lastNumTableSig = '';
+    let lastDashSig = '';
+
     function renderRequestsTable(reqs) {
       const tbody = $('reqsTableBody');
+      const sig = JSON.stringify(reqs.map(r => [r.requestId, r.brandName, r.callReason, r.tagline, r.packageName, r.numbersCount, (r.numbers || []).length, r.totalPHP, r.createdAt, r.status, r.remarks, r.logoUrl, r.previewable]));
+      if (sig === lastReqTableSig) return;
+      lastReqTableSig = sig;
 
       if (!reqs.length) {
         tbody.innerHTML = `
@@ -1726,33 +1860,39 @@
 
       if (ticked === total) {
         footer.innerHTML = `
-          <div style="flex:1;">
-            <span class="badge approved" style="font-size:12px;padding:4px 10px;">All ${total} Numbers Selected</span>
+          <div class="review-footer-inner">
+            <div style="flex:1;">
+              <span class="badge approved" style="font-size:12px;padding:4px 10px;">All ${total} Numbers Selected</span>
+            </div>
+            <button class="ok" onclick="submitApproveAllNumbers()" style="padding:10px 24px;font-weight:600;">
+              ✓ Approve All Numbers (${total})
+            </button>
+            <button class="btn sm" onclick="closeDrawer()">Cancel</button>
           </div>
-          <button class="ok" onclick="submitApproveAllNumbers()" style="padding:10px 24px;font-weight:600;">
-            ✓ Approve All Numbers (${total})
-          </button>
-          <button class="btn sm" onclick="closeDrawer()">Cancel</button>
         `;
       } else if (ticked === 0) {
         footer.innerHTML = `
-          <div style="flex:1;">
-            <span class="badge rejected" style="font-size:12px;padding:4px 10px;">0 Selected &middot; Full Rejection</span>
+          <div class="review-footer-inner">
+            <div style="flex:1;">
+              <span class="badge rejected" style="font-size:12px;padding:4px 10px;">0 Selected &middot; Full Rejection</span>
+            </div>
+            <button class="no" onclick="openDecisionModal()" style="padding:10px 22px;font-weight:600;">
+              ✕ Reject Request (Remarks Required)
+            </button>
+            <button class="btn sm" onclick="closeDrawer()">Cancel</button>
           </div>
-          <button class="no" onclick="openDecisionModal()" style="padding:10px 22px;font-weight:600;">
-            ✕ Reject Request (Remarks Required)
-          </button>
-          <button class="btn sm" onclick="closeDrawer()">Cancel</button>
         `;
       } else {
         footer.innerHTML = `
-          <div style="flex:1;">
-            <span class="badge partially-approved" style="font-size:12px;padding:4px 10px;">${ticked} Approve, ${unticked} Reject</span>
+          <div class="review-footer-inner">
+            <div style="flex:1;">
+              <span class="badge partially-approved" style="font-size:12px;padding:4px 10px;">${ticked} Approve, ${unticked} Reject</span>
+            </div>
+            <button class="ok" onclick="openDecisionModal()" style="padding:10px 22px;font-weight:600;background:var(--primary-blue);color:#FFFFFF;border-color:var(--primary-blue);">
+              Submit Decisions (${ticked} Approve, ${unticked} Reject) &rarr;
+            </button>
+            <button class="btn sm" onclick="closeDrawer()">Cancel</button>
           </div>
-          <button class="ok" onclick="openDecisionModal()" style="padding:10px 22px;font-weight:600;background:var(--primary-blue);">
-            Submit Decisions (${ticked} Approve, ${unticked} Reject) &rarr;
-          </button>
-          <button class="btn sm" onclick="closeDrawer()">Cancel</button>
         `;
       }
     }
@@ -1963,68 +2103,88 @@
         : '';
 
       $('drawerContent').innerHTML = `
-        <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
-          <div>${statusBadge(r.status)}</div>
-          <span class="hint">Submitted: ${r.createdAt ? new Date(r.createdAt).toLocaleString('en-PH') : '-'}</span>
-        </div>
-
-        ${remarksHtml}
-
-        <div style="margin-bottom:20px;">
-          <h4 style="margin-bottom:8px;">Brand Identity Elements</h4>
-          <div style="margin-bottom:10px;padding:12px;background:#F8FAFD;border-radius:var(--radius-md);border:1px solid var(--border);">
-            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Brand Name</div>
-            <div style="font-size:16px;font-weight:700;color:var(--deep-navy);margin-bottom:8px;">${esc(r.brandName)}</div>
-            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Call Reason</div>
-            <div style="font-size:13.5px;color:var(--text-primary);font-style:italic;">"${esc(callReason || 'None specified')}"</div>
+        <div class="review-page-inner">
+          <div class="review-status-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${statusBadge(r.status)}
+              <span class="hint"><strong>${(r.numbers || []).length}</strong> calling number(s) in this request</span>
+            </div>
+            <span class="hint">Submitted: ${r.createdAt ? new Date(r.createdAt).toLocaleString('en-PH') : '-'}</span>
           </div>
-          ${logoHtml}
-        </div>
 
-        <!-- Numbers Decision Section with Checkbox, Filters & Pagination -->
-        <div style="margin-bottom:20px;">
-          <h4 style="margin-bottom:8px;">Calling Numbers &amp; Decisions (${(r.numbers || []).length})</h4>
-          <div id="drawerNumbersContainer"></div>
-        </div>
+          ${remarksHtml}
 
-        <div style="margin-bottom:20px;">
-          <h4 style="margin-bottom:8px;">Monthly Fee Breakdown (12% VAT)</h4>
-          <div style="padding:14px;background:#F8FAFD;border-radius:var(--radius-md);border:1px solid var(--border);font-size:13px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span class="hint">Base Plan Fee:</span>
-              <span class="peso font-weight:600;">${peso(r.monthlyFeePHP)}</span>
+          <div class="review-top-grid">
+            <div class="review-card">
+              <h4>Brand Identity Elements</h4>
+              <div style="margin-bottom:12px;padding:14px;background:#F8FAFD;border-radius:var(--radius-md);border:1px solid var(--border);">
+                <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Brand Name</div>
+                <div style="font-size:17px;font-weight:700;color:var(--deep-navy);margin-bottom:10px;">${esc(r.brandName)}</div>
+                <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Call Reason</div>
+                <div style="font-size:13.5px;color:var(--text-primary);font-style:italic;">"${esc(callReason || 'None specified')}"</div>
+              </div>
+              ${logoHtml}
             </div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span class="hint">Philippine VAT (12%):</span>
-              <span class="peso font-weight:600;">${peso(r.vatPHP)}</span>
-            </div>
-            <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;font-weight:700;font-size:15px;color:var(--deep-navy);">
-              <span>Enterprise Total:</span>
-              <span class="peso" style="color:var(--primary-blue);">${peso(r.totalPHP)} / mo</span>
+
+            <div class="review-card" style="display:flex;flex-direction:column;gap:16px;">
+              <div>
+                <h4>Monthly Fee Breakdown (12% VAT)</h4>
+                <div style="padding:14px;background:#F8FAFD;border-radius:var(--radius-md);border:1px solid var(--border);font-size:13px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span class="hint">Base Plan Fee:</span>
+                    <span class="peso" style="font-weight:600;">${peso(r.monthlyFeePHP)}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span class="hint">Philippine VAT (12%):</span>
+                    <span class="peso" style="font-weight:600;">${peso(r.vatPHP)}</span>
+                  </div>
+                  <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;font-weight:700;font-size:15px;color:var(--deep-navy);">
+                    <span>Enterprise Total:</span>
+                    <span class="peso" style="color:var(--primary-blue);">${peso(r.totalPHP)} / mo</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4>Android Caller-ID Display Preview</h4>
+                ${previewHtml}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div>
-          <h4 style="margin-bottom:8px;">Android Caller-ID Display Preview</h4>
-          ${previewHtml}
+          <!-- Numbers Decision Section with Checkbox, Filters & Pagination -->
+          <div class="review-card">
+            <h4>Calling Numbers &amp; Decisions (${(r.numbers || []).length})</h4>
+            <div id="drawerNumbersContainer"></div>
+          </div>
         </div>
       `;
 
       renderDrawerNumbersSection();
       $('reqDrawerBackdrop').classList.add('open');
       $('reqDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeDrawer() {
       $('reqDrawerBackdrop').classList.remove('open');
       $('reqDrawer').classList.remove('open');
+      document.body.style.overflow = '';
       selectedReq = null;
     }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && $('reqDrawer')?.classList.contains('open') && !$('rejectModal')?.classList.contains('open')) {
+        closeDrawer();
+      }
+    });
 
     // Render Packages Table
     function renderPackagesTable() {
       const displayPkgs = allPackages;
+      const sig = JSON.stringify(displayPkgs);
+      if (sig === lastPkgTableSig) return;
+      lastPkgTableSig = sig;
 
       $('badge_pkg_count').textContent = allPackages.length + ' active';
 
@@ -2136,6 +2296,10 @@
                (n.brandName || '').toLowerCase().includes(query);
       });
 
+      const sig = JSON.stringify({ showDeletedOpNums, query, items: filtered.map(n => [n.phoneE164, n.phoneDisplay, n.numberType, n.department, n.brandName, n.status]) });
+      if (sig === lastNumTableSig) return;
+      lastNumTableSig = sig;
+
       if (!filtered.length) {
         tbody.innerHTML = `
           <tr>
@@ -2188,6 +2352,11 @@
 
       const deletedReqs = getSharedList('deleted_requests');
       const activeRequests = allRequests.filter(r => !deletedReqs.includes(r.requestId));
+
+      const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const dashSig = JSON.stringify({ todayStr, items: activeRequests.slice(0, 5).map(r => [r.requestId, r.brandName, r.packageName, r.departments, r.totalPHP, r.status, r.createdAt, (r.numbers || []).map(n => n.decidedAt)]) });
+      if (dashSig === lastDashSig) return;
+      lastDashSig = dashSig;
 
       if (!activeRequests.length) {
         container.innerHTML = `

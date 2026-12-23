@@ -660,7 +660,7 @@
         <div style="padding:10px;background:#F8FAFD;border:1px solid var(--border);border-radius:var(--radius-sm);">
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px;">＋ Add New Department</label>
           <div style="display:flex;gap:8px;">
-            <input id="newDeptNameInput" placeholder="e.g. CEO Office, VIP Support, Branch Operations" style="flex:1;font-size:13px;" onkeydown="if(event.key==='Enter')submitAddNewDept()">
+            <input type="text" id="newDeptNameInput" placeholder="e.g. CEO Office, VIP Support, Branch Operations" style="flex:1;font-size:13px;" onkeydown="if(event.key==='Enter')submitAddNewDept()">
             <button type="button" class="btn sm p" onclick="submitAddNewDept()">Add Department</button>
           </div>
           <div id="newDeptErr" class="field-error" style="display:none;margin-top:4px;"></div>
@@ -1131,10 +1131,10 @@
     }
 
     // ---------- 1. Random Number Auto-fill ----------
-    function addSingleRandomNumber() {
+    function addSingleRandomNumber(silent = false) {
       const dept = getTargetDepartment();
       if (!dept) {
-        showToast('Department Required', 'Please create or select a department first.', 'error');
+        if (!silent) showToast('Department Required', 'Please create or select a department first.', 'error');
         return;
       }
 
@@ -1142,7 +1142,7 @@
       const activePkg = pkgs.find(p => p.packageId === activePlanId) || pkgs[0];
       const maxCap = activePkg ? activePkg.capacity : 500;
       if (assignedNumbers.length >= maxCap) {
-        showToast('Capacity Limit Reached', `Your plan allows up to ${maxCap} numbers. Upgrade plan or remove existing numbers.`, 'error');
+        if (!silent) showToast('Capacity Limit Reached', `Your plan allows up to ${maxCap} numbers. Upgrade plan or remove existing numbers.`, 'error');
         return;
       }
 
@@ -1164,9 +1164,11 @@
         $('bulkNumbersErr').style.display = 'none';
         renderAssignedNumbersTable();
         updateLivePreview();
-        showToast('Number Auto-Generated', `${gen.display} created for ${dept}.`, 'success', 2200);
+        if (!silent) {
+          showToast('Number Auto-Generated', `${gen.display} created for ${dept}.`, 'success', 2200);
+        }
       } catch (e) {
-        showToast('Error', e.message, 'error');
+        if (!silent) showToast('Error', e.message, 'error');
       }
     }
 
@@ -1538,15 +1540,19 @@
     // ---------- Enterprise Department Manager Modal ----------
     function openDeptManagerModal() {
       const modal = $('deptManagerModal');
-      if (modal) modal.style.display = 'flex';
-      $('newDeptErr').style.display = 'none';
+      if (modal) {
+        modal.style.display = '';
+        modal.classList.add('open');
+      }
+      if ($('newDeptErr')) $('newDeptErr').style.display = 'none';
       if ($('newDeptNameInput')) $('newDeptNameInput').value = '';
       renderDeptManagerList();
+      setTimeout(() => { if ($('newDeptNameInput')) $('newDeptNameInput').focus(); }, 100);
     }
 
     function closeDeptManagerModal() {
       const modal = $('deptManagerModal');
-      if (modal) modal.style.display = 'none';
+      if (modal) modal.classList.remove('open');
       populateDeptSelects();
       renderAssignedNumbersTable();
     }
@@ -1596,7 +1602,7 @@
 
       if (!name) {
         err.textContent = 'Please enter a department name.';
-        err.display = 'block';
+        err.style.display = 'block';
         return;
       }
 
@@ -1818,7 +1824,6 @@
         showToast('Brand Request Submitted', `Brand request "${brand}" with ${assignedNumbers.length} department-linked numbers submitted for Operator review.`, 'success', 6000);
         resetBrandRequestForm();
         await load();
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       } catch (e) {
         msg.className = 'msg err';
         msg.textContent = 'Submission failed: ' + e.message;
@@ -2478,9 +2483,9 @@
         populateDeptSelects();
         renderDepartmentLinesTable();
 
-        // If form has no numbers yet on initial load, auto-fill one unique number
+        // If form has no numbers yet on initial load, silently pre-fill one unique number (no toast popup)
         if (isInitialLoad && assignedNumbers.length === 0) {
-          addSingleRandomNumber();
+          addSingleRandomNumber(true);
         }
 
         // Detect real-time status transitions (e.g. Operator approves or rejects)

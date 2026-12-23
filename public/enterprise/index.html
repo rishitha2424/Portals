@@ -713,6 +713,7 @@
   <script src="/shared/ph.js"></script>
   <script src="/shared/layout.js"></script>
   <script>
+    let info = {};
     let pkgs = [];
     let myRequests = [];
     let departmentLines = [];
@@ -2064,7 +2065,10 @@
     function openSimulatedCall(num) {
       const norm = PH.normalize(num);
       const target = norm.ok ? norm.e164 : num;
-      const cuUrl = (info.customerUrl || '/customer') + '?number=' + encodeURIComponent(target);
+      const isMultiPort = ['4001', '4002', '4003'].includes(window.location.port) &&
+                          ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const baseCu = info.customerUrl || (isMultiPort ? 'http://localhost:4003' : '/customer');
+      const cuUrl = baseCu.replace(/\/$/, '') + '?number=' + encodeURIComponent(target);
       window.open(cuUrl, '_blank');
     }
 
@@ -2461,7 +2465,7 @@
 
     async function load() {
       try {
-        const info = await api('/api/info');
+        info = await api('/api/info');
         $('lOp').href = info.operatorUrl;
         $('lCu').href = info.customerUrl;
         dbStatus($('dbstat'), info);

@@ -665,6 +665,16 @@
     load();
     setInterval(load, 3000);
 
+    // Auto-dial if redirected from Enterprise Portal with ?number=...
+    (function checkAutoCallParam() {
+      const autoNum = new URLSearchParams(window.location.search).get('number');
+      if (autoNum && autoNum.trim()) {
+        const clean = autoNum.trim();
+        if ($('any')) $('any').value = clean;
+        callNum(clean);
+      }
+    })();
+
     if (syncChannel) {
       syncChannel.onmessage = e => {
         if (e.data && (e.data.type === 'sync_update' || e.data.type === 'status_override')) {

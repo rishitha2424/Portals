@@ -284,614 +284,589 @@
     }
 
     /* ======================================================================
-       Operator Dashboard Content Area Redesign (scoped to [data-tab-panel="dashboard"])
-       Sidebar, topbar, database bar, and all other tabs remain untouched.
+       "Blue Ledger" Operator Portal Theme & Dashboard Redesign
+       Matches reference screenshot closely; preserves all routes, APIs,
+       database sync, tabs, and portal-switching features.
        ====================================================================== */
-    .op-dash {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+
+    /* Keep the existing left dark navy sidebar & topbar; only restyle main content area */
+    .app-main {
+      background-color: var(--page-bg);
     }
 
-    /* 1. Compact Hero Banner */
-    .op-hero {
-      position: relative;
-      overflow: hidden;
-      border-radius: 12px;
-      border: 1px solid #D7E5FB;
-      background: linear-gradient(125deg, #F5F9FF 0%, #EAF2FE 52%, #DFECFD 100%);
-      box-shadow: 0 2px 10px rgba(15, 42, 102, 0.05);
-      min-height: 152px;
-      padding: 18px 24px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(180px, 0.85fr) auto;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .op-hero-waves {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .op-hero-left {
-      position: relative;
-      z-index: 2;
-      min-width: 0;
-    }
-
-    .op-hero-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #1D4ED8;
-      margin: 0 0 6px;
-    }
-
-    .op-hero-heading-row {
-      display: flex;
-      align-items: stretch;
-      gap: 12px;
-    }
-
-    .op-hero-accent-bar {
-      width: 4px;
-      flex: 0 0 4px;
-      border-radius: 4px;
-      background: #2563EB;
-      margin: 2px 0;
-    }
-
-    .op-hero-title {
-      font-size: 25px;
-      font-weight: 700;
-      line-height: 1.14;
-      letter-spacing: -0.02em;
-      color: #0A1633;
-      margin: 0;
-    }
-
-    .op-hero-desc {
-      font-size: 13px;
-      line-height: 1.45;
-      color: #3B4C6B;
-      margin: 8px 0 0;
-      max-width: 420px;
-    }
-
-    .op-hero-center {
-      position: relative;
-      z-index: 1;
-      height: 124px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .op-hero-center svg {
-      width: 100%;
-      max-width: 260px;
-      height: 132px;
-      display: block;
-      margin-bottom: -18px;
-    }
-
-    .op-hero-tiles {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-    }
-
-    .op-hero-tile {
-      width: 96px;
-      min-height: 86px;
-      padding: 12px 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      background: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 2px 8px rgba(15, 42, 102, 0.06);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-align: center;
-      cursor: pointer;
-      color: #0F2347;
-      font-family: var(--font-family);
-      font-size: 11.5px;
-      font-weight: 600;
-      line-height: 1.25;
-      transition: background-color var(--trans-fast), border-color var(--trans-fast), transform var(--trans-fast);
-    }
-
-    .op-hero-tile:hover {
-      background: rgba(255, 255, 255, 0.96);
-      border-color: #BFDBFE;
-      transform: translateY(-1px);
-    }
-
-    .op-hero-tile svg {
-      width: 22px;
-      height: 22px;
-      color: #1D4ED8;
-      display: block;
-      flex: 0 0 22px;
-    }
-
-    /* 2. Four Pastel KPI Cards Row */
-    .op-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .op-kpi-card {
-      position: relative;
-      overflow: hidden;
-      background: #FFFFFF;
-      border: 1px solid #E2EAF6;
-      border-left: 3.5px solid #2563EB;
-      border-radius: 12px;
-      padding: 16px 18px;
-      min-height: 92px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 2px 8px rgba(15, 42, 102, 0.045);
-      transition: box-shadow var(--trans-fast), transform var(--trans-fast);
-    }
-
-    .op-kpi-card:hover {
-      box-shadow: 0 5px 14px rgba(15, 42, 102, 0.08);
-      transform: translateY(-1px);
-    }
-
-    .op-kpi-card.is-blue { border-left-color: #2563EB; }
-    .op-kpi-card.is-amber { border-left-color: #EAB308; }
-    .op-kpi-card.is-mint { border-left-color: #10B981; }
-    .op-kpi-card.is-lavender { border-left-color: #7C3AED; }
-
-    .op-kpi-wave {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 155px;
-      height: 62px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .op-kpi-icon {
-      position: relative;
-      z-index: 1;
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      flex: 0 0 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .op-kpi-card.is-blue .op-kpi-icon { background: #E9F2FF; color: #2563EB; }
-    .op-kpi-card.is-amber .op-kpi-icon { background: #FEF6D8; color: #CA8A04; }
-    .op-kpi-card.is-mint .op-kpi-icon { background: #E2F8EE; color: #059669; }
-    .op-kpi-card.is-lavender .op-kpi-icon { background: #EFE9FF; color: #7C3AED; }
-
-    .op-kpi-icon svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-
-    .op-kpi-info {
-      position: relative;
-      z-index: 1;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .op-kpi-label {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: #475569;
-      margin: 0 0 4px;
-      line-height: 1.25;
-    }
-
-    .op-kpi-value {
-      font-size: 27px;
-      font-weight: 700;
-      color: #0A1633;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 3. Bottom Split Grid (68% Activity / 32% Today's Operations) */
-    .op-bottom-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 68fr) minmax(0, 32fr);
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    .op-panel {
-      position: relative;
-      overflow: hidden;
-      background: #FFFFFF;
-      border: 1px solid #E2EAF6;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(15, 42, 102, 0.045);
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .op-panel-header {
-      padding: 15px 18px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 1;
-    }
-
-    .op-panel-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .op-panel-icon {
-      width: 24px;
-      height: 24px;
-      color: #2563EB;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 24px;
-    }
-
-    .op-panel-icon svg {
-      width: 21px;
-      height: 21px;
-      display: block;
-    }
-
-    .op-panel-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #0A1633;
-      margin: 0;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-    }
-
-    .op-panel-sub {
-      font-size: 12px;
-      color: #64748B;
-      margin: 2px 0 0;
-      line-height: 1.3;
-    }
-
-    .op-view-all-btn {
-      background: #EAF2FF;
-      border: 1px solid #C8DCFC;
-      color: #1D4ED8;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 8px;
+    .app-topbar {
+      border-bottom: 1px solid var(--border);
       box-shadow: none;
-      white-space: nowrap;
-      cursor: pointer;
     }
 
-    .op-view-all-btn:hover {
-      background: #DCEAFF;
-      border-color: #93C5FD;
-      color: #1E40AF;
+    .app-content {
+      max-width: 1400px;
+      padding: 28px 32px 24px;
     }
 
-    /* Recent Registration Activity Table */
-    .op-activity-wrap {
-      margin: 0 18px 16px;
-      border: 1px solid #E3EBF7;
-      border-radius: 10px;
-      overflow-x: auto;
-      background: #FFFFFF;
-      flex: 1;
-    }
-
-    .op-activity-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      text-align: left;
-    }
-
-    .op-activity-table thead th {
-      background: #EEF4FD;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-bottom: 1px solid #DCE7F6;
-      white-space: nowrap;
-    }
-
-    .op-activity-table tbody td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #EDF2FA;
-      color: #1E293B;
-      vertical-align: middle;
-    }
-
-    .op-activity-table tbody tr:nth-child(even) {
-      background: #F8FBFF;
-    }
-
-    .op-activity-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .op-activity-table tbody tr.clickable {
-      cursor: pointer;
-      transition: background-color var(--trans-fast);
-    }
-
-    .op-activity-table tbody tr.clickable:hover {
-      background: #EDF4FF;
-    }
-
-    .op-dept-cell {
-      color: #334155;
-      line-height: 1.38;
-      max-width: 240px;
-    }
-
-    .op-pkg-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: #EEEBFF;
-      color: #3B36A8;
-      border: 1px solid #DCD6FE;
-      white-space: nowrap;
-    }
-
-    .op-status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: capitalize;
-      white-space: nowrap;
-    }
-
-    .op-status-pill.approved {
-      background: #E2F8EE;
-      color: #059669;
-      border: 1px solid #BCEFD8;
-    }
-
-    .op-status-pill.pending {
-      background: #FEF6D8;
-      color: #B45309;
-      border: 1px solid #FDE68A;
-    }
-
-    .op-status-pill.partially-approved {
-      background: #FFF3E0;
-      color: #C2410C;
-      border: 1px solid #FED7AA;
-    }
-
-    .op-status-pill.rejected {
-      background: #FDE8E8;
-      color: #DC2626;
-      border: 1px solid #FBCACA;
-    }
-
-    .op-review-btn {
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #0F2347;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 7px;
-      box-shadow: none;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .op-review-btn:hover {
-      background: #F1F6FD;
-      border-color: #94A3B8;
-    }
-
-    /* Today's Operations Timeline Panel */
-    .op-ops-date {
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      white-space: nowrap;
-    }
-
-    .op-ops-body {
-      position: relative;
-      z-index: 1;
-      padding: 6px 18px 20px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .op-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .op-tl-item {
-      display: grid;
-      grid-template-columns: 60px 26px minmax(0, 1fr);
-      gap: 8px;
-      align-items: start;
-      cursor: pointer;
-      border-radius: 8px;
-      padding: 2px 4px;
-      margin: 0 -4px;
-      transition: background-color var(--trans-fast);
-    }
-
-    .op-tl-item:hover {
-      background: #F4F8FF;
-    }
-
-    .op-tl-time {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: #475569;
-      text-align: right;
-      padding-top: 3px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .op-tl-axis {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 54px;
-      height: 100%;
-    }
-
-    .op-tl-line {
-      position: absolute;
-      top: 18px;
-      bottom: -8px;
-      width: 2px;
-      background: #D3E3FC;
-    }
-
-    .op-tl-item:last-child .op-tl-line {
+    /* Hide the top database bar box (moved to subtle footer below panels) */
+    .bar {
       display: none;
     }
 
-    .op-tl-marker {
-      position: relative;
-      z-index: 1;
-      margin-top: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+    /* Dashboard Container */
+    .bl-dash {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 4. Dashboard Header (subtle light-blue box tile) */
+    .bl-header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      background: #FFFFFF;
-      border: 2.5px solid #2563EB;
-      flex: 0 0 18px;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 22px 26px;
+      background: linear-gradient(135deg, #F0F6FF 0%, #E7F0FD 100%);
+      border: 1px solid #D2E2FA;
+      border-radius: 8px;
     }
 
-    .op-tl-marker.done {
-      background: #2563EB;
-      border-color: #2563EB;
-      color: #FFFFFF;
-    }
-
-    .op-tl-marker.pending {
-      background: #FFFFFF;
-      border-color: #2563EB;
-    }
-
-    .op-tl-marker.rejected {
-      background: #FFFFFF;
-      border-color: #DC2626;
-    }
-
-    .op-tl-content {
-      padding: 1px 0 14px;
+    .bl-header-left {
       min-width: 0;
     }
 
-    .op-tl-item:last-child .op-tl-content {
+    .bl-eyebrow {
+      font-family: var(--font-family);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary-blue);
+      margin: 0 0 8px;
+    }
+
+    .bl-title {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--deep-navy);
+      margin: 0 0 8px;
+    }
+
+    .bl-subtitle {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .bl-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bl-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      box-shadow: var(--shadow-xs);
+      color: var(--primary-blue);
+      font-family: var(--font-family);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--trans-fast), border-color var(--trans-fast), color var(--trans-fast);
+    }
+
+    .bl-action-btn:hover {
+      background: #EDF4FF;
+      border-color: #B4CDF4;
+      color: var(--primary-blue-hover);
+    }
+
+    .bl-action-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex: 0 0 17px;
+    }
+
+    /* 5. Single Continuous White KPI Summary Strip */
+    .bl-kpi-strip {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+    }
+
+    .bl-kpi-cell {
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      border-right: 1px solid #E4ECF8;
+    }
+
+    .bl-kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .bl-kpi-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bl-kpi-icon svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .bl-kpi-icon.is-blue { color: var(--primary-blue); }
+    .bl-kpi-icon.is-amber { color: #B4690E; }
+    .bl-kpi-icon.is-green { color: var(--status-approved); }
+    .bl-kpi-icon.is-purple { color: var(--purple-accent); }
+
+    .bl-kpi-info {
+      min-width: 0;
+    }
+
+    .bl-kpi-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin: 0 0 3px;
+    }
+
+    .bl-kpi-value {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--deep-navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 6 & 7. Main 2-Column Split (70% Activity / 30% Today's Operations) */
+    .bl-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 70fr) minmax(0, 30fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .bl-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 22px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .bl-panel.bl-ops-panel {
+      background: var(--ops-panel-bg);
+    }
+
+    .bl-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .bl-panel-title {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--deep-navy);
+      margin: 0;
+    }
+
+    .bl-view-link {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      font-family: var(--font-family);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary-blue);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--trans-fast);
+    }
+
+    .bl-view-link:hover {
+      background: transparent;
+      border-color: transparent;
+      color: var(--primary-blue-hover);
+      text-decoration: underline;
+    }
+
+    /* Recent Registration Activity Table */
+    .bl-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .bl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .bl-table thead th {
+      background: var(--table-head-bg);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .bl-table tbody td {
+      padding: 17px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+
+    .bl-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bl-table tbody tr.clickable {
+      cursor: pointer;
+      transition: background-color var(--trans-fast);
+    }
+
+    .bl-table tbody tr.clickable:hover {
+      background: #F6F9FF;
+    }
+
+    .bl-dept-cell {
+      color: var(--text-muted);
+      max-width: 260px;
+    }
+
+    .bl-fee-cell {
+      font-weight: 700;
+      color: var(--deep-navy);
+      white-space: nowrap;
+    }
+
+    /* Soft pill status badges with small colored dots */
+    .bl-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bl-status::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 5px;
+    }
+
+    .bl-status.approved {
+      background: var(--status-approved-bg);
+      color: var(--status-approved);
+    }
+
+    .bl-status.pending {
+      background: var(--status-pending-bg);
+      color: var(--status-pending);
+    }
+
+    .bl-status.partially-approved {
+      background: #FFF0E0;
+      color: #B45309;
+    }
+
+    .bl-status.rejected {
+      background: var(--status-rejected-bg);
+      color: var(--status-rejected);
+    }
+
+    /* Action buttons: Solid royal blue Review for pending, white outlined blue View for approved/others */
+    .bl-row-btn {
+      min-width: 92px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 4px;
+      font-family: var(--font-family);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: none;
+      transition: background-color var(--trans-fast), border-color var(--trans-fast), color var(--trans-fast);
+    }
+
+    .bl-row-btn.is-primary {
+      background: var(--primary-blue);
+      border: 1px solid var(--primary-blue);
+      color: #FFFFFF;
+    }
+
+    .bl-row-btn.is-primary:hover {
+      background: var(--primary-blue-hover);
+      border-color: var(--primary-blue-hover);
+    }
+
+    .bl-row-btn.is-outline {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--primary-blue);
+    }
+
+    .bl-row-btn.is-outline:hover {
+      background: #EDF4FF;
+      border-color: #B4CDF4;
+    }
+
+    /* Today's Operations Vertical Timeline */
+    .bl-ops-date {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .bl-ops-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .bl-tl-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 4px 6px;
+      margin: 0 -6px;
+      transition: background-color var(--trans-fast);
+    }
+
+    .bl-tl-row:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .bl-tl-axis {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 62px;
+      height: 100%;
+    }
+
+    .bl-tl-connector {
+      position: absolute;
+      top: 24px;
+      bottom: -8px;
+      width: 1px;
+      background: #C4D6F2;
+    }
+
+    .bl-tl-row:last-child .bl-tl-connector {
+      display: none;
+    }
+
+    .bl-tl-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      background: var(--ops-panel-bg);
+      margin-top: 1px;
+    }
+
+    .bl-tl-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .bl-tl-icon.is-approved { color: var(--status-approved); }
+    .bl-tl-icon.is-pending { color: #B4690E; }
+    .bl-tl-icon.is-rejected { color: var(--status-rejected); }
+
+    .bl-tl-body {
+      padding-bottom: 18px;
+      min-width: 0;
+    }
+
+    .bl-tl-row:last-child .bl-tl-body {
       padding-bottom: 4px;
     }
 
-    .op-tl-title {
-      font-size: 13px;
+    .bl-tl-title {
+      font-size: 14.5px;
       font-weight: 700;
-      color: #0A1633;
+      color: var(--deep-navy);
       line-height: 1.3;
     }
 
-    .op-tl-desc {
-      font-size: 12px;
-      color: #475569;
+    .bl-tl-meta {
+      font-size: 13px;
+      color: var(--text-muted);
       line-height: 1.35;
       margin-top: 2px;
-      word-break: break-word;
     }
 
-    .op-ops-wave {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 190px;
-      height: 76px;
-      pointer-events: none;
-      z-index: 0;
+    .bl-tl-time {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Responsive Dashboard Layout */
-    @media (max-width: 1200px) {
-      .op-hero {
-        grid-template-columns: minmax(0, 1fr) auto;
+    /* 8. Subtle Database Info Footer */
+    .bl-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding: 6px 0 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .bl-db-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .bl-db-info svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      flex: 0 0 16px;
+    }
+
+    .bl-db-info .dbstat {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .bl-footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .bl-footer-links a,
+    .bl-footer-links button {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color var(--trans-fast);
+    }
+
+    .bl-footer-links a:hover,
+    .bl-footer-links button:hover {
+      color: var(--primary-blue);
+      text-decoration: underline;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    /* Responsive Layouts */
+    @media (max-width: 1120px) {
+      .bl-main-grid {
+        grid-template-columns: 1fr;
       }
-      .op-hero-center {
-        display: none;
-      }
-    }
-
-    @media (max-width: 1080px) {
-      .op-kpi-grid {
+      .bl-kpi-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .op-bottom-grid {
-        grid-template-columns: 1fr;
+      .bl-kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .bl-kpi-cell:nth-child(1),
+      .bl-kpi-cell:nth-child(2) {
+        border-bottom: 1px solid #E4ECF8;
       }
     }
 
     @media (max-width: 720px) {
-      .op-hero {
+      .app-topbar {
+        padding: 0 18px;
+      }
+      .bl-subnav {
+        padding: 0 14px;
+      }
+      .app-content {
+        padding: 22px 16px 20px;
+      }
+      .bl-title {
+        font-size: 30px;
+      }
+      .bl-kpi-strip {
         grid-template-columns: 1fr;
       }
-      .op-hero-tiles {
-        flex-wrap: wrap;
+      .bl-kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid #E4ECF8;
       }
-      .op-kpi-grid {
-        grid-template-columns: 1fr;
+      .bl-kpi-cell:last-child {
+        border-bottom: none;
       }
     }
   </style>
@@ -903,195 +878,96 @@
     <a id="lCu" target="_blank"></a>
   </div>
 
-  <div class="bar">
-    <div id="dbstat" class="dbstat">Loading Excel database status...</div>
-  </div>
+  <div class="bar" style="display:none;"></div>
 
   <!-- TAB 1: DASHBOARD -->
   <div data-tab-panel="dashboard">
-    <div class="op-dash">
-      <!-- Compact Hero Banner -->
-      <section class="op-hero" aria-label="Operator Operations Control Centre">
-        <!-- Soft layered bottom wave backdrop -->
-        <svg class="op-hero-waves" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,126 C210,162 420,96 680,128 C910,156 1050,92 1200,72 L1200,170 L0,170 Z" fill="rgba(191,219,254,0.42)"/>
-          <path d="M0,144 C260,118 520,164 780,136 C960,116 1090,126 1200,98 L1200,170 L0,170 Z" fill="rgba(147,197,253,0.34)"/>
-          <path d="M820,170 C950,144 1085,118 1200,58 L1200,170 Z" fill="rgba(96,165,250,0.28)"/>
-        </svg>
+    <div class="bl-dash">
+      <!-- Open Dashboard Header -->
+      <header class="bl-header">
+        <div class="bl-header-left">
+          <div class="bl-eyebrow">OPERATOR PORTAL</div>
+          <h2 class="bl-title">Operations control centre</h2>
+          <p class="bl-subtitle" id="ops_review_summary">Loading registration status...</p>
+        </div>
+        <div class="bl-header-actions">
+          <button type="button" class="bl-action-btn" onclick="portalShell.switchTab('packages')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Packages</span>
+          </button>
+          <button type="button" class="bl-action-btn" onclick="portalShell.switchTab('requests')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Registrations</span>
+          </button>
+          <button type="button" class="bl-action-btn" onclick="portalShell.switchTab('numbers')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="18" y1="20" x2="18" y2="4"/></svg>
+            <span>Live tracking</span>
+          </button>
+        </div>
+      </header>
 
-        <!-- Left Copy -->
-        <div class="op-hero-left">
-          <div class="op-hero-eyebrow">OPERATOR PORTAL</div>
-          <div class="op-hero-heading-row">
-            <span class="op-hero-accent-bar" aria-hidden="true"></span>
-            <h2 class="op-hero-title">Operator Operations<br>Control Centre</h2>
+      <!-- Continuous White KPI Summary Strip -->
+      <section class="bl-kpi-strip" aria-label="Key metrics">
+        <div class="bl-kpi-cell">
+          <span class="bl-kpi-icon is-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </span>
+          <div class="bl-kpi-info">
+            <div class="bl-kpi-label">Total packages</div>
+            <div class="bl-kpi-value" id="stat_pkgs">0</div>
           </div>
-          <p class="op-hero-desc">Monitor packages, registrations and approvals in real time.</p>
         </div>
 
-        <!-- Center Telecom Tower & Skyline Illustration -->
-        <div class="op-hero-center" aria-hidden="true">
-          <svg viewBox="0 0 280 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Soft background hills -->
-            <path d="M0,132 Q70,74 140,112 T280,104 L280,140 L0,140 Z" fill="#D4E6FC" opacity="0.65"/>
-            <!-- Subtle city skyline silhouette -->
-            <g fill="#B6D3F8" opacity="0.65">
-              <rect x="44" y="102" width="12" height="38" rx="1"/>
-              <rect x="59" y="88" width="15" height="52" rx="1"/>
-              <rect x="78" y="98" width="10" height="42" rx="1"/>
-              <rect x="92" y="106" width="13" height="34" rx="1"/>
-              <rect x="166" y="100" width="14" height="40" rx="1"/>
-              <rect x="184" y="84" width="17" height="56" rx="1"/>
-              <rect x="205" y="94" width="12" height="46" rx="1"/>
-              <rect x="220" y="108" width="14" height="32" rx="1"/>
-              <rect x="237" y="96" width="10" height="44" rx="1"/>
-            </g>
-            <!-- Radiating signal wave arcs -->
-            <g stroke="#60A5FA" stroke-linecap="round" opacity="0.8">
-              <path d="M122,28 A22,22 0 0 0 122,58" stroke-width="1.8"/>
-              <path d="M113,22 A34,34 0 0 0 113,64" stroke-width="1.6" opacity="0.7"/>
-              <path d="M104,15 A46,46 0 0 0 104,71" stroke-width="1.4" opacity="0.45"/>
-              <path d="M158,28 A22,22 0 0 1 158,58" stroke-width="1.8"/>
-              <path d="M167,22 A34,34 0 0 1 167,64" stroke-width="1.6" opacity="0.7"/>
-              <path d="M176,15 A46,46 0 0 1 176,71" stroke-width="1.4" opacity="0.45"/>
-            </g>
-            <!-- Telecom lattice tower -->
-            <g stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="140" y1="22" x2="140" y2="46" stroke-width="2.6"/>
-              <circle cx="140" cy="40" r="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-              <path d="M134,36 L146,36" stroke-width="1.8"/>
-              <path d="M132,46 L148,46" stroke-width="2.2"/>
-              <!-- Main legs -->
-              <path d="M134,46 L112,138" stroke-width="2.8"/>
-              <path d="M146,46 L168,138" stroke-width="2.8"/>
-              <!-- Cross braces -->
-              <path d="M130,64 L150,64" stroke-width="1.8"/>
-              <path d="M126,84 L154,84" stroke-width="1.8"/>
-              <path d="M121,106 L159,106" stroke-width="1.9"/>
-              <path d="M116,128 L164,128" stroke-width="2"/>
-              <!-- X truss -->
-              <path d="M134,46 L150,64 M146,46 L130,64" stroke-width="1.4"/>
-              <path d="M130,64 L154,84 M150,64 L126,84" stroke-width="1.4"/>
-              <path d="M126,84 L159,106 M154,84 L121,106" stroke-width="1.4"/>
-              <path d="M121,106 L164,128 M159,106 L116,128" stroke-width="1.4"/>
-            </g>
-            <!-- Soft lower foreground wave -->
-            <path d="M0,136 Q90,118 180,134 T280,126 L280,140 L0,140 Z" fill="#BFDBFE" opacity="0.65"/>
-          </svg>
+        <div class="bl-kpi-cell">
+          <span class="bl-kpi-icon is-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <div class="bl-kpi-info">
+            <div class="bl-kpi-label">Pending reviews</div>
+            <div class="bl-kpi-value" id="stat_pending">0</div>
+          </div>
         </div>
 
-        <!-- Right Quick Feature Tiles -->
-        <div class="op-hero-tiles">
-          <button type="button" class="op-hero-tile" onclick="portalShell.switchTab('packages')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span>Manage<br>Packages</span>
-          </button>
-          <button type="button" class="op-hero-tile" onclick="portalShell.switchTab('requests')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Registration<br>Control</span>
-          </button>
-          <button type="button" class="op-hero-tile" onclick="portalShell.switchTab('numbers')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="4" height="8" rx="1" fill="currentColor"/><rect x="10" y="8" width="4" height="12" rx="1" fill="currentColor"/><rect x="16" y="4" width="4" height="16" rx="1" fill="currentColor"/></svg>
-            <span>Real-time<br>Tracking</span>
-          </button>
+        <div class="bl-kpi-cell">
+          <span class="bl-kpi-icon is-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+          <div class="bl-kpi-info">
+            <div class="bl-kpi-label">Approved registrations</div>
+            <div class="bl-kpi-value" id="stat_approved">0</div>
+          </div>
+        </div>
+
+        <div class="bl-kpi-cell">
+          <span class="bl-kpi-icon is-purple" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <div class="bl-kpi-info">
+            <div class="bl-kpi-label">Registered numbers</div>
+            <div class="bl-kpi-value" id="stat_numbers">0</div>
+          </div>
         </div>
       </section>
 
-      <!-- Four Pastel KPI Cards -->
-      <div class="op-kpi-grid">
-        <div class="op-kpi-card is-blue">
-          <svg class="op-kpi-wave" viewBox="0 0 180 70" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 C55,68 95,28 180,10 L180,70 Z" fill="rgba(59,130,246,0.16)"/>
-            <path d="M40,70 C95,62 135,34 180,26 L180,70 Z" fill="rgba(37,99,235,0.14)"/>
-          </svg>
-          <div class="op-kpi-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <!-- Main 2-Column Split: Recent Registration Activity (70%) + Today's Operations (30%) -->
+      <div class="bl-main-grid">
+        <section class="bl-panel" aria-label="Recent registration activity">
+          <div class="bl-panel-head">
+            <h3 class="bl-panel-title">Recent registration activity</h3>
+            <button type="button" class="bl-view-link" onclick="portalShell.switchTab('requests')">View all requests &rarr;</button>
           </div>
-          <div class="op-kpi-info">
-            <div class="op-kpi-label">Total Packages</div>
-            <div class="op-kpi-value" id="stat_pkgs">0</div>
-          </div>
-        </div>
-
-        <div class="op-kpi-card is-amber">
-          <svg class="op-kpi-wave" viewBox="0 0 180 70" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 C55,68 95,28 180,10 L180,70 Z" fill="rgba(250,204,21,0.22)"/>
-            <path d="M40,70 C95,62 135,34 180,26 L180,70 Z" fill="rgba(234,179,8,0.16)"/>
-          </svg>
-          <div class="op-kpi-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div class="op-kpi-info">
-            <div class="op-kpi-label">Pending Reviews</div>
-            <div class="op-kpi-value" id="stat_pending">0</div>
-          </div>
-        </div>
-
-        <div class="op-kpi-card is-mint">
-          <svg class="op-kpi-wave" viewBox="0 0 180 70" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 C55,68 95,28 180,10 L180,70 Z" fill="rgba(52,211,153,0.20)"/>
-            <path d="M40,70 C95,62 135,34 180,26 L180,70 Z" fill="rgba(16,185,129,0.15)"/>
-          </svg>
-          <div class="op-kpi-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <div class="op-kpi-info">
-            <div class="op-kpi-label">Approved Registrations</div>
-            <div class="op-kpi-value" id="stat_approved">0</div>
-          </div>
-        </div>
-
-        <div class="op-kpi-card is-lavender">
-          <svg class="op-kpi-wave" viewBox="0 0 180 70" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 C55,68 95,28 180,10 L180,70 Z" fill="rgba(167,139,250,0.20)"/>
-            <path d="M40,70 C95,62 135,34 180,26 L180,70 Z" fill="rgba(124,58,237,0.13)"/>
-          </svg>
-          <div class="op-kpi-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </div>
-          <div class="op-kpi-info">
-            <div class="op-kpi-label">Registered Numbers</div>
-            <div class="op-kpi-value" id="stat_numbers">0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Split: Recent Registration Activity (68%) + Today's Operations (32%) -->
-      <div class="op-bottom-grid">
-        <section class="op-panel" aria-label="Recent Registration Activity">
-          <div class="op-panel-header">
-            <div class="op-panel-title-wrap">
-              <span class="op-panel-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              </span>
-              <div>
-                <h2 class="op-panel-title">Recent Registration Activity</h2>
-                <p class="op-panel-sub">Latest package and registration requests</p>
-              </div>
-            </div>
-            <button type="button" class="op-view-all-btn" onclick="portalShell.switchTab('requests')">View All Requests &rarr;</button>
-          </div>
-          <div id="dash_activity" class="op-activity-wrap">
+          <div id="dash_activity" class="bl-table-wrap">
             <div class="empty-state">Loading activity...</div>
           </div>
         </section>
 
-        <section class="op-panel" aria-label="Today's Operations">
-          <svg class="op-ops-wave" viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,90 C70,86 125,38 220,10 L220,90 Z" fill="rgba(147,197,253,0.22)"/>
-            <path d="M55,90 C120,76 168,46 220,30 L220,90 Z" fill="rgba(96,165,250,0.16)"/>
-          </svg>
-          <div class="op-panel-header">
-            <div class="op-panel-title-wrap">
-              <span class="op-panel-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              </span>
-              <h2 class="op-panel-title">Today's Operations</h2>
-            </div>
-            <span class="op-ops-date" id="ops_today_date"></span>
+        <section class="bl-panel bl-ops-panel" aria-label="Today's operations">
+          <div class="bl-panel-head">
+            <h3 class="bl-panel-title">Today’s operations</h3>
+            <span class="bl-ops-date" id="ops_today_date"></span>
           </div>
-          <div class="op-ops-body" id="dash_operations">
-            <div class="empty-state" style="padding:28px 12px;">Loading timeline...</div>
+          <div id="dash_operations" class="bl-ops-list">
+            <div class="empty-state" style="padding:24px 12px;">Loading timeline...</div>
           </div>
         </section>
       </div>
@@ -1276,6 +1152,20 @@
     </div>
   </div>
 
+  <!-- Subtle Blue Ledger Database & Utility Footer -->
+  <footer class="bl-footer" aria-label="Database status and portal links">
+    <div class="bl-db-info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <div id="dbstat" class="dbstat">Loading Excel database status...</div>
+    </div>
+    <div class="bl-footer-links">
+      <button type="button" onclick="portalShell.switchTab('sheet')">Live Excel Sheet</button>
+      <a href="/api/database" download>Download Excel (.xlsx)</a>
+      <a id="blFooterEn" href="http://localhost:4002" target="_blank">Enterprise Portal</a>
+      <a id="blFooterCu" href="http://localhost:4003" target="_blank">Customer Phone</a>
+    </div>
+  </footer>
+
   <!-- FULL-PAGE REQUEST REVIEW -->
   <div class="drawer-backdrop" id="reqDrawerBackdrop" onclick="closeDrawer()"></div>
   <aside class="drawer" id="reqDrawer" aria-label="Request Review Details">
@@ -1314,7 +1204,7 @@
     let showDeletedOpNums = false;
     let editingPackageId = null;
 
-    // Initialize Layout Shell
+    // Restore original Layout Shell (left dark navy sidebar + original topbar)
     const portalShell = setupPortalLayout({
       portalName: 'Mobileum Operator Portal',
       portalRole: 'operator',
@@ -2361,16 +2251,15 @@
       if (!activeRequests.length) {
         container.innerHTML = `
           <div class="empty-state">
-            <div class="empty-state-icon">⚡</div>
             <div class="empty-state-title">No recent activity</div>
             <div class="empty-state-desc">When enterprises submit caller ID registrations, they will appear here.</div>
           </div>
         `;
         if (opsContainer) {
           opsContainer.innerHTML = `
-            <div class="empty-state" style="padding:28px 12px;">
+            <div class="empty-state" style="padding:24px 12px;">
               <div class="empty-state-title" style="font-size:13.5px;">No operations recorded yet</div>
-              <div class="empty-state-desc" style="font-size:12px;">Real registration submissions and approvals will appear here with timestamps.</div>
+              <div class="empty-state-desc" style="font-size:12.5px;">Real registration submissions and approvals will appear here with timestamps.</div>
             </div>
           `;
         }
@@ -2379,13 +2268,13 @@
 
       const recent = activeRequests.slice(0, 5);
       container.innerHTML = `
-        <table class="op-activity-table">
+        <table class="bl-table">
           <thead>
             <tr>
               <th>Bank / Enterprise</th>
               <th>Package</th>
               <th>Departments</th>
-              <th>Total Fee</th>
+              <th>Total fee</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
@@ -2394,16 +2283,19 @@
             ${recent.map(r => {
               const normStatus = String(r.status || 'pending').toLowerCase().trim();
               const statusCls = normStatus === 'partially approved' || normStatus === 'partially_approved' ? 'partially-approved' : normStatus;
-              const statusLabel = statusCls === 'partially-approved' ? 'Partially Approved' : normStatus.charAt(0).toUpperCase() + normStatus.slice(1);
+              const statusLabel = statusCls === 'partially-approved' ? 'Partially approved' : normStatus.charAt(0).toUpperCase() + normStatus.slice(1);
+              const isPendingAction = normStatus === 'pending' || statusCls === 'partially-approved';
+              const btnLabel = isPendingAction ? 'Review' : 'View';
+              const btnClass = isPendingAction ? 'is-primary' : 'is-outline';
               return `
                 <tr class="clickable" onclick="openRequestDrawer('${esc(r.requestId)}')">
-                  <td><strong style="color:#0A1633;">${esc(r.brandName)}</strong></td>
-                  <td><span class="op-pkg-pill">${esc(r.packageName || 'Package')}</span></td>
-                  <td class="op-dept-cell">${esc(r.departments || '—')}</td>
-                  <td class="peso" style="white-space:nowrap;"><strong>${peso(r.totalPHP)}</strong></td>
-                  <td><span class="op-status-pill ${esc(statusCls)}">${esc(statusLabel)}</span></td>
+                  <td><strong style="color:var(--deep-navy);">${esc(r.brandName)}</strong></td>
+                  <td>${esc(r.packageName || 'Package')}</td>
+                  <td class="bl-dept-cell">${esc(r.departments || '—')}</td>
+                  <td class="peso bl-fee-cell">${peso(r.totalPHP)}</td>
+                  <td><span class="bl-status ${esc(statusCls)}">${esc(statusLabel)}</span></td>
                   <td>
-                    <button type="button" class="op-review-btn" onclick="event.stopPropagation();openRequestDrawer('${esc(r.requestId)}')">Review</button>
+                    <button type="button" class="bl-row-btn ${btnClass}" onclick="event.stopPropagation();openRequestDrawer('${esc(r.requestId)}')">${btnLabel}</button>
                   </td>
                 </tr>
               `;
@@ -2421,20 +2313,17 @@
           const eventIso = (st !== 'pending' && latestDecidedIso) ? latestDecidedIso : r.createdAt;
           const eventMs = eventIso ? new Date(eventIso).getTime() : 0;
 
-          let title = 'New Registration Request';
-          let marker = 'pending';
+          let title = 'Approval pending';
+          let iconCls = 'is-pending';
           if (st === 'approved') {
-            title = 'Registration Approved';
-            marker = 'done';
+            title = 'Registration approved';
+            iconCls = 'is-approved';
           } else if (st === 'partially approved' || st === 'partially_approved') {
-            title = 'Review In Progress';
-            marker = 'done';
+            title = 'Review in progress';
+            iconCls = 'is-pending';
           } else if (st === 'rejected') {
-            title = 'Registration Rejected';
-            marker = 'rejected';
-          } else {
-            title = 'Approval Pending';
-            marker = 'pending';
+            title = 'Registration rejected';
+            iconCls = 'is-rejected';
           }
 
           const pkgLabel = r.packageName || 'Package';
@@ -2443,39 +2332,40 @@
             timeIso: eventIso,
             timeMs: isNaN(eventMs) ? 0 : eventMs,
             title,
-            marker,
-            detail: `${r.brandName} — ${pkgLabel}`
+            iconCls,
+            detail: `${r.brandName} · ${pkgLabel}`
           };
         }).filter(ev => ev.timeMs > 0).sort((a, b) => b.timeMs - a.timeMs).slice(0, 5);
 
         if (!events.length) {
           opsContainer.innerHTML = `
-            <div class="empty-state" style="padding:28px 12px;">
+            <div class="empty-state" style="padding:24px 12px;">
               <div class="empty-state-title" style="font-size:13.5px;">No timestamped activity</div>
-              <div class="empty-state-desc" style="font-size:12px;">Activity timestamps will appear once requests are recorded.</div>
+              <div class="empty-state-desc" style="font-size:12.5px;">Activity timestamps will appear once requests are recorded.</div>
             </div>
           `;
           return;
         }
 
-        const checkSvg = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-        opsContainer.innerHTML = `
-          <div class="op-timeline">
-            ${events.map(ev => `
-              <div class="op-tl-item" onclick="openRequestDrawer('${esc(ev.requestId)}')" title="Open ${esc(ev.requestId)}">
-                <div class="op-tl-time">${esc(formatOpsTime(ev.timeIso))}</div>
-                <div class="op-tl-axis">
-                  <div class="op-tl-line"></div>
-                  <div class="op-tl-marker ${esc(ev.marker)}">${ev.marker === 'done' ? checkSvg : ''}</div>
-                </div>
-                <div class="op-tl-content">
-                  <div class="op-tl-title">${esc(ev.title)}</div>
-                  <div class="op-tl-desc">${esc(ev.detail)}</div>
-                </div>
-              </div>
-            `).join('')}
+        const iconMap = {
+          'is-approved': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+          'is-pending': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+          'is-rejected': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        };
+
+        opsContainer.innerHTML = events.map(ev => `
+          <div class="bl-tl-row" onclick="openRequestDrawer('${esc(ev.requestId)}')" title="Open ${esc(ev.requestId)}">
+            <div class="bl-tl-axis">
+              <div class="bl-tl-connector"></div>
+              <div class="bl-tl-icon ${esc(ev.iconCls)}">${iconMap[ev.iconCls] || iconMap['is-pending']}</div>
+            </div>
+            <div class="bl-tl-body">
+              <div class="bl-tl-title">${esc(ev.title)}</div>
+              <div class="bl-tl-meta">${esc(ev.detail)}</div>
+            </div>
+            <div class="bl-tl-time">${esc(formatOpsTime(ev.timeIso))}</div>
           </div>
-        `;
+        `).join('');
       }
     }
 
@@ -2496,6 +2386,23 @@
       $('stat_pending').textContent = pendingCount;
       $('stat_approved').textContent = approvedCount;
       $('stat_numbers').textContent = activeNums.length;
+
+      // Dynamic review subtitle under "Operations control centre"
+      const summaryEl = $('ops_review_summary');
+      if (summaryEl) {
+        const needReview = pendingCount + partialCount;
+        if (needReview === 0) {
+          summaryEl.textContent = activeReqs.length ? 'All registrations are reviewed' : 'No registrations submitted yet';
+        } else {
+          summaryEl.textContent = `${needReview} registration${needReview === 1 ? '' : 's'} need${needReview === 1 ? 's' : ''} your review`;
+        }
+      }
+
+      // Update contextual sub-nav count badges
+      const subPkgs = $('bl_sub_pkgs');
+      if (subPkgs) { subPkgs.style.display = activePkgs.length > 0 ? 'inline-flex' : 'none'; subPkgs.textContent = activePkgs.length; }
+      const subReqs = $('bl_sub_reqs');
+      if (subReqs) { subReqs.style.display = pendingCount > 0 ? 'inline-flex' : 'none'; subReqs.textContent = pendingCount; }
 
       // Update Nav Badges
       const badgeReqs = $('nav_badge_reqs');
@@ -2526,6 +2433,8 @@
         info = await api('/api/info');
         $('lEn').href = info.enterpriseUrl;
         $('lCu').href = info.customerUrl;
+        if ($('blFooterEn')) $('blFooterEn').href = info.enterpriseUrl;
+        if ($('blFooterCu')) $('blFooterCu').href = info.customerUrl;
         dbStatus($('dbstat'), info);
 
         await migrateLegacyPackageRemovals();
